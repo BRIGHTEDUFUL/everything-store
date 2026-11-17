@@ -1,23 +1,64 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { ArrowRight, Truck, RotateCcw, ShieldCheck } from "lucide-react";
+import { Shell } from "@/components/Shell";
+import { ProductCard } from "@/components/ProductCard";
+import { products, categories } from "@/lib/products";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({ meta: [
+    { title: "Everyday — Shop good things for every part of life" },
+    { name: "description", content: "Tech, home, fashion and beauty, thoughtfully chosen and shipped free over $75." },
+    { property: "og:title", content: "Everyday — Shop good things" },
+    { property: "og:description", content: "Tech, home, fashion and beauty, thoughtfully chosen." },
+  ] }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [cat, setCat] = useState("All");
+  const list = cat === "All" ? products : products.filter((p) => p.category === cat);
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <Shell>
+      <section className="mx-auto grid max-w-7xl gap-10 px-5 pt-12 pb-20 md:grid-cols-2 md:items-center md:pt-20">
+        <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
+          <p className="mb-6 inline-block rounded-full border border-border px-4 py-1 text-xs tracking-widest uppercase">New season · 2026</p>
+          <h1 className="font-display text-6xl leading-[0.95] md:text-8xl">Good things,<br /><em className="text-accent">every</em> day.</h1>
+          <p className="mt-6 max-w-md text-lg text-muted-foreground">From the gadgets you carry to the pieces you live with — one place for everything worth owning.</p>
+          <a href="#shop" className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-primary-foreground transition hover:gap-4">Shop the edit <ArrowRight className="h-4 w-4" /></a>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          {products.map((p, i) => (
+            <img key={p.id} src={p.image} alt={p.name} width={768} height={960} className={`aspect-[4/5] w-full rounded-3xl object-cover shadow-soft ${i % 2 ? "translate-y-10" : ""}`} />
+          ))}
+        </div>
+      </section>
+
+      <div className="overflow-hidden border-y border-border bg-secondary py-5">
+        <div className="flex w-max animate-marquee gap-12 font-display text-3xl italic">
+          {Array.from({ length: 2 }).flatMap((_, k) => ["Tech", "Home", "Fashion", "Beauty", "Outdoor", "Kitchen", "Kids", "Wellness"].map((w) => <span key={k + w}>{w} <span className="text-accent">✦</span></span>))}
+        </div>
+      </div>
+
+      <section id="shop" className="mx-auto max-w-7xl px-5 pt-24">
+        <div id="categories" className="mb-10 flex flex-wrap items-end justify-between gap-6">
+          <h2 className="font-display text-5xl md:text-6xl">The edit</h2>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((c) => (
+              <button key={c} onClick={() => setCat(c)} className={`rounded-full border px-5 py-2 text-sm transition ${cat === c ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>{c}</button>
+            ))}
+          </div>
+        </div>
+        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+      </section>
+
+      <section id="story" className="mx-auto mt-24 max-w-7xl px-5">
+        <div className="grid gap-6 rounded-[2.5rem] bg-accent p-10 text-accent-foreground md:grid-cols-3 md:p-16">
+          {[[Truck, "Free shipping", "On every order over $75."], [RotateCcw, "Easy returns", "30 days, no questions asked."], [ShieldCheck, "Secure checkout", "Your details stay safe."]].map(([Icon, t, d]: any) => (
+            <div key={t}><Icon className="mb-4 h-8 w-8" /><p className="font-display text-3xl">{t}</p><p className="mt-1 opacity-80">{d}</p></div>
+          ))}
+        </div>
+      </section>
+    </Shell>
   );
 }

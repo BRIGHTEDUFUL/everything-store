@@ -30,6 +30,14 @@
  */
 
 @theme inline {
+  --font-sans: "Manrope", sans-serif;
+  --font-display: "Instrument Serif", serif;
+  --color-tone-sage: oklch(0.72 0.04 140);
+  --color-tone-sand: oklch(0.82 0.06 70);
+  --color-tone-sky: oklch(0.85 0.04 230);
+  --color-tone-blush: oklch(0.88 0.04 10);
+  --shadow-soft: 0 30px 60px -30px oklch(0.2 0.02 50 / 0.35);
+  --animate-marquee: marquee 30s linear infinite;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -73,21 +81,21 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --radius: 1rem;
+  --background: oklch(0.975 0.01 80);
+  --foreground: oklch(0.18 0.015 50);
+  --card: oklch(0.99 0.005 80);
+  --card-foreground: oklch(0.18 0.015 50);
+  --popover: oklch(0.99 0.005 80);
+  --popover-foreground: oklch(0.18 0.015 50);
+  --primary: oklch(0.2 0.015 50);
+  --primary-foreground: oklch(0.97 0.01 80);
+  --secondary: oklch(0.93 0.02 80);
+  --secondary-foreground: oklch(0.2 0.015 50);
+  --muted: oklch(0.93 0.02 80);
+  --muted-foreground: oklch(0.5 0.02 50);
+  --accent: oklch(0.66 0.19 40);
+  --accent-foreground: oklch(0.99 0.005 80);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.929 0.013 255.508);
@@ -153,3 +161,6 @@
     color: var(--color-foreground);
   }
 }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@layer base { html { scroll-behavior: smooth; } body { font-family: var(--font-sans); } }
