@@ -2,6 +2,10 @@ import headphones from "@/assets/p-headphones.jpg";
 import vase from "@/assets/p-vase.jpg";
 import sneaker from "@/assets/p-sneaker.jpg";
 import serum from "@/assets/p-serum.jpg";
+import bottle from "@/assets/p-bottle.jpg";
+import coffee from "@/assets/p-coffee.jpg";
+import toy from "@/assets/p-toy.jpg";
+import yoga from "@/assets/p-yoga.jpg";
 
 export type Product = { id: string; name: string; category: string; price: number; image: string; tone: string; blurb: string };
 
@@ -10,6 +14,20 @@ export const products: Product[] = [
   { id: "terra-vase", name: "Terra Clay Vase", category: "Home", price: 68, image: vase, tone: "bg-tone-sand", blurb: "Hand-thrown terracotta with ribbed detailing. Each piece is one of a kind." },
   { id: "drift-runner", name: "Drift Runner Sneaker", category: "Fashion", price: 135, image: sneaker, tone: "bg-tone-sky", blurb: "Sculpted cushioned sole, breathable mesh and a hit of tangerine." },
   { id: "glow-serum", name: "Brightening Serum", category: "Beauty", price: 42, image: serum, tone: "bg-tone-blush", blurb: "Vitamin C and niacinamide for radiant, even-toned skin. 30 ml." },
+  { id: "trail-bottle", name: "Trail Insulated Bottle", category: "Outdoor", price: 38, image: bottle, tone: "bg-tone-sage", blurb: "Keeps drinks cold for 24 hours or hot for 12. Leak-proof, 1 litre." },
+  { id: "slow-pour", name: "Slow Pour Coffee Set", category: "Kitchen", price: 74, image: coffee, tone: "bg-tone-sand", blurb: "Stoneware dripper and carafe for a calm, perfect morning cup." },
+  { id: "rainbow-stacker", name: "Rainbow Wooden Stacker", category: "Kids", price: 32, image: toy, tone: "bg-tone-blush", blurb: "Six soft-painted beechwood arches for building, balancing and play." },
+  { id: "cork-mat", name: "Cork Yoga Mat", category: "Wellness", price: 89, image: yoga, tone: "bg-tone-sky", blurb: "Natural cork grip that gets better with sweat. Carry strap included." },
 ];
-export const categories = ["All", "Tech", "Home", "Fashion", "Beauty"];
+export const categories = ["All", ...Array.from(new Set(products.map((p) => p.category)))];
 export const money = (n: number) => `$${n.toFixed(2)}`;
+
+export type Sort = "featured" | "low" | "high" | "name";
+export function filterProducts(list: Product[], q: string, cat: string, sort: Sort) {
+  const s = q.trim().toLowerCase();
+  const out = list.filter((p) => (cat === "All" || p.category === cat) && (!s || `${p.name} ${p.category} ${p.blurb}`.toLowerCase().includes(s)));
+  if (sort === "low") out.sort((a, b) => a.price - b.price);
+  if (sort === "high") out.sort((a, b) => b.price - a.price);
+  if (sort === "name") out.sort((a, b) => a.name.localeCompare(b.name));
+  return out;
+}

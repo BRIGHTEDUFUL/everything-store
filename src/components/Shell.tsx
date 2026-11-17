@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, X, Minus, Plus } from "lucide-react";
+import { ShoppingBag, X, Minus, Plus, Heart } from "lucide-react";
+import { useWishlist } from "@/lib/wishlist";
 import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/products";
 
 export function Shell({ children }: { children: ReactNode }) {
+  const { ids } = useWishlist();
   const { count, open, setOpen, lines, setQty, total } = useCart();
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -12,11 +14,14 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <Link to="/" className="font-display text-3xl italic">Everyday<span className="text-accent">.</span></Link>
-          <nav className="hidden gap-8 text-sm md:flex"><a href="#shop" className="hover:text-accent">Shop</a><a href="#categories" className="hover:text-accent">Categories</a><a href="#story" className="hover:text-accent">Story</a></nav>
+          <nav className="hidden gap-8 text-sm md:flex"><a href="/#shop" className="hover:text-accent">Shop</a><a href="/#categories" className="hover:text-accent">Categories</a><a href="/#story" className="hover:text-accent">Story</a></nav>
+          <div className="flex items-center gap-2">
+          <Link to="/wishlist" aria-label="Wishlist" className="relative grid h-10 w-10 place-items-center rounded-full border border-border transition hover:border-primary"><Heart className="h-4 w-4" />{ids.length > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs text-accent-foreground">{ids.length}</span>}</Link>
           <button onClick={() => setOpen(true)} aria-label="Open bag" className="relative flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground transition hover:scale-105">
             <ShoppingBag className="h-4 w-4" /> Bag
             {count > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs text-accent-foreground">{count}</span>}
           </button>
+          </div>
         </div>
       </header>
       {children}

@@ -1,14 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, Truck, RotateCcw, ShieldCheck } from "lucide-react";
+import { ArrowRight, Truck, RotateCcw, ShieldCheck, Search } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
-import { products, categories } from "@/lib/products";
+import { products, categories, filterProducts, type Sort } from "@/lib/products";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
     { title: "Everyday — Shop good things for every part of life" },
-    { name: "description", content: "Tech, home, fashion and beauty, thoughtfully chosen and shipped free over $75." },
+    { name: "description", content: "Tech, home, fashion, beauty, kitchen, kids and more — thoughtfully chosen and shipped free over $75." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
     { property: "og:title", content: "Everyday — Shop good things" },
     { property: "og:description", content: "Tech, home, fashion and beauty, thoughtfully chosen." },
   ] }),
@@ -17,7 +19,9 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [cat, setCat] = useState("All");
-  const list = cat === "All" ? products : products.filter((p) => p.category === cat);
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState<Sort>("featured");
+  const list = filterProducts(products, q, cat, sort);
   return (
     <Shell>
       <section className="mx-auto grid max-w-7xl gap-10 px-5 pt-12 pb-20 md:grid-cols-2 md:items-center md:pt-20">
@@ -28,7 +32,7 @@ function Index() {
           <a href="#shop" className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-primary-foreground transition hover:gap-4">Shop the edit <ArrowRight className="h-4 w-4" /></a>
         </div>
         <div className="grid grid-cols-2 gap-4">
-          {products.map((p, i) => (
+          {products.slice(0, 4).map((p, i) => (
             <img key={p.id} src={p.image} alt={p.name} width={768} height={960} className={`aspect-[4/5] w-full rounded-3xl object-cover shadow-soft ${i % 2 ? "translate-y-10" : ""}`} />
           ))}
         </div>
@@ -49,6 +53,13 @@ function Index() {
             ))}
           </div>
         </div>
+        <div className="mb-10 flex flex-col gap-3 sm:flex-row">
+          <label className="flex flex-1 items-center gap-3 rounded-full border border-border bg-card px-5 py-3 focus-within:border-primary"><Search className="h-4 w-4 text-muted-foreground" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search anything…" aria-label="Search products" className="flex-1 bg-transparent outline-none" /></label>
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort" className="rounded-full border border-border bg-card px-5 py-3 outline-none">
+            <option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name A–Z</option>
+          </select>
+        </div>
+        {list.length === 0 && <p className="py-16 text-center text-muted-foreground">Nothing matches “{q}”. Try another word.</p>}
         <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
       </section>
 
