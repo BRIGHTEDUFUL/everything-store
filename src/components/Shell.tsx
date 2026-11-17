@@ -28,7 +28,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </footer>
       <div className={`fixed inset-0 z-40 bg-foreground/40 transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setOpen(false)} />
-      <aside className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-card shadow-2xl transition-transform duration-500 ${open ? "translate-x-0" : "translate-x-full"}`}>
+      <aside className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-card transition-all duration-500 ${open ? "translate-x-0 shadow-2xl" : "translate-x-full invisible"}`}>
         <div className="flex items-center justify-between border-b border-border p-5"><h2 className="font-display text-3xl">Your bag</h2><button onClick={() => setOpen(false)} aria-label="Close"><X /></button></div>
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {lines.length === 0 && <p className="text-muted-foreground">Your bag is empty.</p>}
