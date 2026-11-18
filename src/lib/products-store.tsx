@@ -9,7 +9,7 @@ const tones = ["bg-tone-sage", "bg-tone-sand", "bg-tone-sky", "bg-tone-blush"];
 
 export type Remote = { slug: string; name: string; category: string; price: number; image: string; blurb: string };
 export function toProduct(r: Remote, i: number): Product {
-  return { id: r.slug, name: r.name, category: r.category, price: r.price, image: r.image, blurb: r.blurb, tone: tones[i % tones.length] };
+  return { id: r.slug, name: r.name, category: r.category, price: r.price, image: r.image, blurb: r.blurb, tone: tones[i % tones.length] ?? "bg-tone-sand" };
 }
 export function mergeProducts(base: Product[], extra: Product[]) {
   const map = new Map(base.map((p) => [p.id, p]));

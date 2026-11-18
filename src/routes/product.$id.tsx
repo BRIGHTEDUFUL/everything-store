@@ -14,7 +14,7 @@ export const Route = createFileRoute("/product/$id")({
     try {
       const rows = await new ConvexHttpClient(CONVEX_URL).query(listProductsRef, {});
       const i = rows.findIndex((r) => r.slug === params.id);
-      if (i >= 0) return toProduct(rows[i], i);
+      const row = rows[i]; if (row) return toProduct(row, i);
     } catch {}
     throw notFound();
   },
