@@ -3,7 +3,7 @@ import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
 import { products as starter, type Product } from "./products";
 
-export const CONVEX_URL = import.meta.env.VITE_CONVEX_URL || "https://diligent-rat-701.convex.cloud";
+export const CONVEX_URL = import.meta.env['VITE_CONVEX_URL'] || "https://diligent-rat-701.convex.cloud";
 export const listProductsRef = makeFunctionReference<"query", Record<string, never>, Remote[]>("products:list");
 const tones = ["bg-tone-sage", "bg-tone-sand", "bg-tone-sky", "bg-tone-blush"];
 
