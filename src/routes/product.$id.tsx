@@ -4,9 +4,21 @@ import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { products, money } from "@/lib/products";
 import { useCart } from "@/lib/cart";
+import { ConvexHttpClient } from "convex/browser";
+import { anyApi } from "convex/server";
+import { CONVEX_URL, toProduct, useProducts } from "@/lib/products-store";
 
 export const Route = createFileRoute("/product/$id")({
-  loader: ({ params }) => { const p = products.find((x) => x.id === params.id); if (!p) throw notFound(); return p; },
+  loader: async ({ params }) => {
+    const local = products.find((x) => x.id === params.id);
+    if (local) return local;
+    try {
+      const rows: any[] = await new ConvexHttpClient(CONVEX_URL).query(anyApi.products.list, {});
+      const i = rows.findIndex((r) => r.slug === params.id);
+      if (i >= 0) return toProduct(rows[i], i);
+    } catch {}
+    throw notFound();
+  },
   head: ({ loaderData }) => ({ meta: [
     { title: loaderData ? `${loaderData.name} — Everyday` : "Product — Everyday" },
     { name: "description", content: loaderData?.blurb ?? "Shop at Everyday." },
@@ -19,6 +31,7 @@ export const Route = createFileRoute("/product/$id")({
 function ProductPage() {
   const p = Route.useLoaderData();
   const { add } = useCart();
+  const all = useProducts();
   return (
     <Shell>
       <div className="mx-auto max-w-7xl px-5 py-10">
@@ -35,7 +48,7 @@ function ProductPage() {
           </div>
         </div>
         <h2 className="mt-24 mb-8 font-display text-4xl">You may also like</h2>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{products.filter((x) => x.id !== p.id).map((x) => <ProductCard key={x.id} p={x} />)}</div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{all.filter((x) => x.id !== p.id).map((x) => <ProductCard key={x.id} p={x} />)}</div>
       </div>
     </Shell>
   );

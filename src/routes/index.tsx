@@ -3,7 +3,8 @@ import { useState } from "react";
 import { ArrowRight, Truck, RotateCcw, ShieldCheck, Search } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
-import { products, categories, filterProducts, type Sort } from "@/lib/products";
+import { filterProducts, type Sort } from "@/lib/products";
+import { useProducts } from "@/lib/products-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -21,6 +22,8 @@ function Index() {
   const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("featured");
+  const products = useProducts();
+  const categories = ["All", ...Array.from(new Set(products.map((p) => p.category)))];
   const list = filterProducts(products, q, cat, sort);
   return (
     <Shell>

@@ -1,0 +1,29 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { ConvexHttpClient } from "convex/browser";
+import { anyApi } from "convex/server";
+import { products as starter, type Product } from "./products";
+
+export const CONVEX_URL = import.meta.env.VITE_CONVEX_URL || "https://diligent-rat-701.convex.cloud";
+const tones = ["bg-tone-sage", "bg-tone-sand", "bg-tone-sky", "bg-tone-blush"];
+
+type Remote = { slug: string; name: string; category: string; price: number; image: string; blurb: string };
+export function toProduct(r: Remote, i: number): Product {
+  return { id: r.slug, name: r.name, category: r.category, price: r.price, image: r.image, blurb: r.blurb, tone: tones[i % tones.length] };
+}
+export function mergeProducts(base: Product[], extra: Product[]) {
+  const map = new Map(base.map((p) => [p.id, p]));
+  extra.forEach((p) => map.set(p.id, p));
+  return [...map.values()];
+}
+
+const Ctx = createContext<Product[]>(starter);
+export function ProductsProvider({ children }: { children: ReactNode }) {
+  const [list, setList] = useState<Product[]>(starter);
+  useEffect(() => {
+    new ConvexHttpClient(CONVEX_URL).query(anyApi.products.list, {})
+      .then((rows: Remote[]) => setList(mergeProducts(starter, rows.map(toProduct))))
+      .catch((e) => console.warn("Convex products unavailable, using starter catalog", e));
+  }, []);
+  return <Ctx.Provider value={list}>{children}</Ctx.Provider>;
+}
+export const useProducts = () => useContext(Ctx);

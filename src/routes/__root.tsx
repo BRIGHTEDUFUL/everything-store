@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { CartProvider } from "../lib/cart";
+import { ProductsProvider } from "../lib/products-store";
 import { WishlistProvider } from "../lib/wishlist";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -125,9 +126,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <CartProvider><WishlistProvider>
+      <ProductsProvider><CartProvider><WishlistProvider>
         <Outlet />
-      </WishlistProvider></CartProvider>
+      </WishlistProvider></CartProvider></ProductsProvider>
     </QueryClientProvider>
   );
 }

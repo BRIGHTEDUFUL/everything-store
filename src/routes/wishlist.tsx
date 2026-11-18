@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
-import { products } from "@/lib/products";
+import { useProducts } from "@/lib/products-store";
 import { useWishlist } from "@/lib/wishlist";
 
 export const Route = createFileRoute("/wishlist")({
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/wishlist")({
 
 function Wishlist() {
   const { ids } = useWishlist();
+  const products = useProducts();
   const list = products.filter((p) => ids.includes(p.id));
   return (
     <Shell>
