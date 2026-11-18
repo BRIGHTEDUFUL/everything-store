@@ -5,15 +5,14 @@ import { ProductCard } from "@/components/ProductCard";
 import { products, money } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { ConvexHttpClient } from "convex/browser";
-import { anyApi } from "convex/server";
-import { CONVEX_URL, toProduct, useProducts } from "@/lib/products-store";
+import { CONVEX_URL, listProductsRef, toProduct, useProducts } from "@/lib/products-store";
 
 export const Route = createFileRoute("/product/$id")({
   loader: async ({ params }) => {
     const local = products.find((x) => x.id === params.id);
     if (local) return local;
     try {
-      const rows: any[] = await new ConvexHttpClient(CONVEX_URL).query(anyApi.products.list, {});
+      const rows = await new ConvexHttpClient(CONVEX_URL).query(listProductsRef, {});
       const i = rows.findIndex((r) => r.slug === params.id);
       if (i >= 0) return toProduct(rows[i], i);
     } catch {}
