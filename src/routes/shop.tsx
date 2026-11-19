@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Search, SlidersHorizontal, Grid2X2, List, X } from "lucide-react";
+import { Search, SlidersHorizontal, Grid2X2, List, X, ChevronDown } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { useProducts } from "@/lib/products-store";
@@ -33,6 +33,7 @@ function Shop() {
   const [min, setMin] = useState("");
   const [max, setMax] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  const [categoryMenu, setCategoryMenu] = useState(false);
   const [visible, setVisible] = useState(PAGE);
 
   useEffect(() => {
@@ -71,6 +72,9 @@ function Shop() {
   ].filter(Boolean) as { label: string; clear: () => void }[];
 
   const input = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary";
+  const topCats = categories.filter((c) => !c.parentId);
+  const subCats = categories.filter((c) => c.parentId);
+  const activeName = cat === "All" ? "All categories" : categories.find((c) => c.slug === cat)?.name ?? cat;
 
   return (
     <Shell>
@@ -90,13 +94,36 @@ function Shop() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center gap-3 border-y border-border py-5">
-          <div className="flex flex-wrap gap-2">
-            {["All", ...categories.map((c) => c.slug)].map((s) => {
-              const label = s === "All" ? "All" : categories.find((c) => c.slug === s)?.name ?? s;
-              return (
-                <button key={s} onClick={() => setCat(s)} className={`rounded-full border px-4 py-2 text-sm transition ${cat === s ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>{label}</button>
-              );
-            })}
+          <div className="relative">
+            <button
+              onClick={() => setCategoryMenu((v) => !v)}
+              aria-expanded={categoryMenu}
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2 text-sm transition hover:border-primary"
+            >
+              {activeName} <ChevronDown className={`h-4 w-4 transition ${categoryMenu ? "rotate-180" : ""}`} />
+            </button>
+            {categoryMenu && (
+              <>
+                <button aria-label="Close categories" onClick={() => setCategoryMenu(false)} className="fixed inset-0 z-10 cursor-default" />
+                <div className="absolute left-0 top-full z-20 mt-2 max-h-[70vh] w-72 overflow-y-auto rounded-3xl border border-border bg-card p-3 shadow-soft">
+                  <button onClick={() => { setCat("All"); setCategoryMenu(false); }} className={`w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-muted ${cat === "All" ? "font-semibold text-accent" : ""}`}>All categories</button>
+                  {topCats.map((c) => (
+                    <div key={c._id} className="mt-1 border-t border-border pt-2">
+                      <button onClick={() => { setCat(c.slug); setCategoryMenu(false); }} className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm hover:bg-muted ${cat === c.slug ? "font-semibold text-accent" : ""}`}>
+                        <span>{c.name}</span><span className="text-xs text-muted-foreground">{c.productCount + subCats.filter((s) => s.parentId === c._id).reduce((n, s) => n + s.productCount, 0)}</span>
+                      </button>
+                      {subCats.filter((s) => s.parentId === c._id).length > 0 && (
+                        <div className="flex flex-wrap gap-1 px-3 pb-2">
+                          {subCats.filter((s) => s.parentId === c._id).map((s) => (
+                            <button key={s._id} onClick={() => { setCat(s.slug); setCategoryMenu(false); }} className={`rounded-full px-2 py-1 text-xs hover:bg-muted ${cat === s.slug ? "bg-primary text-primary-foreground" : "bg-muted/60 text-muted-foreground"}`}>{s.name}</button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
           <div className="ml-auto flex items-center gap-2">
             <button onClick={() => setShowFilters((v) => !v)} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:border-primary"><SlidersHorizontal className="h-4 w-4" /> Filters</button>

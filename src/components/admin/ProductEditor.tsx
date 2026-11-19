@@ -60,6 +60,7 @@ export default function ProductEditor({
   const [rows, setRows] = useState<VariantRow[]>((product.variants ?? []).map(toRow));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [section, setSection] = useState<"basics" | "pricing" | "media" | "options">("basics");
 
   const set = <K extends keyof AdminProductFull>(key: K, value: AdminProductFull[K]) =>
     setF((prev) => ({ ...prev, [key]: value }));
@@ -176,6 +177,21 @@ export default function ProductEditor({
         }}
         className="space-y-5"
       >
+        <div className="flex flex-wrap gap-2 border-b border-border pb-3">
+          {(["basics", "pricing", "media", "options"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSection(s)}
+              className={`rounded-full px-4 py-2 text-sm capitalize transition ${
+                section === s ? "bg-primary text-primary-foreground" : "border border-border hover:border-primary"
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+        {section === "basics" && (
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={`${labelCls} sm:col-span-2`}>
             Product name
@@ -237,7 +253,10 @@ export default function ProductEditor({
             />
           </label>
         </div>
+        )}
 
+        {section === "pricing" && (
+        <>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {num("price", "Price (GH₵)")}
           {num("compareAtPrice", "Compare-at price (GH₵)")}
@@ -270,7 +289,10 @@ export default function ProductEditor({
           {toggle("featured", "Featured")}
           {toggle("isNew", "Mark as new")}
         </div>
+        </>
+        )}
 
+        {section === "media" && (
         <div className="space-y-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Photos
@@ -351,7 +373,9 @@ export default function ProductEditor({
             ))}
           </div>
         </div>
+        )}
 
+        {section === "options" && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -448,6 +472,7 @@ export default function ProductEditor({
             ))}
           </div>
         </div>
+        )}
 
         {err && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{err}</p>}
 

@@ -56,13 +56,26 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         {menuOpen && (
           <div onMouseEnter={() => setMenuOpen(true)} onMouseLeave={() => setMenuOpen(false)} className="absolute inset-x-0 top-full hidden border-b border-border bg-card shadow-soft md:block">
-            <div className="mx-auto grid max-w-7xl grid-cols-4 gap-3 px-5 py-8">
-              {categories.slice(0, 12).map((c) => (
-                <Link key={c._id} to="/category/$slug" params={{ slug: c.slug }} onClick={() => setMenuOpen(false)} className={`flex items-center gap-3 rounded-2xl p-3 transition hover:shadow-soft ${c.tone ?? "bg-muted"}`}>
-                  {c.image && <img src={c.image} alt="" className="h-12 w-12 rounded-xl object-cover" />}
-                  <span className="text-sm font-medium">{c.name}</span>
-                </Link>
-              ))}
+            <div className="mx-auto grid max-w-5xl grid-cols-3 gap-x-10 gap-y-6 px-5 py-8">
+              {categories.filter((c) => !c.parentId).slice(0, 9).map((c) => {
+                const subs = categories.filter((s) => s.parentId === c._id);
+                return (
+                  <div key={c._id}>
+                    <Link to="/category/$slug" params={{ slug: c.slug }} onClick={() => setMenuOpen(false)} className="font-display text-xl hover:text-accent">{c.name}</Link>
+                    {subs.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                        {subs.map((s) => (
+                          <Link key={s._id} to="/category/$slug" params={{ slug: s.slug }} onClick={() => setMenuOpen(false)} className="text-xs text-muted-foreground hover:text-accent">{s.name}</Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              <div className="col-span-3 flex items-center justify-between border-t border-border pt-5">
+                <span className="text-sm text-muted-foreground">Can't find it? The whole shop is one click away.</span>
+                <Link to="/shop" onClick={() => setMenuOpen(false)} className="rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground">Shop everything</Link>
+              </div>
             </div>
           </div>
         )}
