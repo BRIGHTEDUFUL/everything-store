@@ -17,7 +17,7 @@ export function ProductCard({ p }: { p: Product }) {
       <button onClick={() => w.toggle(p.id)} aria-label={on ? `Remove ${p.name} from wishlist` : `Save ${p.name}`} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-background/80 backdrop-blur transition hover:scale-110"><Heart className={`h-4 w-4 ${on ? "fill-accent text-accent" : ""}`} /></button>
       <div className="mt-4 flex items-start justify-between gap-3">
         <div><p className="font-medium">{p.name}</p><p className="text-sm text-muted-foreground">{money(p.price)}</p></div>
-        <button onClick={() => add(p.id)} aria-label={`Add ${p.name}`} className="grid h-10 w-10 place-items-center rounded-full bg-primary text-primary-foreground transition hover:rotate-90 hover:bg-accent hover:text-accent-foreground"><Plus className="h-4 w-4" /></button>
+        {p.stock === 0 ? <span className="rounded-full bg-muted px-3 py-2 text-xs">Sold out</span> : <button onClick={() => add(p.id)} aria-label={`Add ${p.name}`} className="grid h-10 w-10 place-items-center rounded-full bg-primary text-primary-foreground transition hover:rotate-90 hover:bg-accent hover:text-accent-foreground"><Plus className="h-4 w-4" /></button>}
       </div>
     </div>
   );

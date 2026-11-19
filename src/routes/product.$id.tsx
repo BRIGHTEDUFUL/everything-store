@@ -43,7 +43,7 @@ function ProductPage() {
             <div className="mt-4 flex items-center gap-1 text-accent">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}<span className="ml-2 text-sm text-muted-foreground">4.9 · 128 reviews</span></div>
             <p className="mt-6 text-3xl">{money(p.price)}</p>
             <p className="mt-6 max-w-md text-lg text-muted-foreground">{p.blurb}</p>
-            <button onClick={() => add(p.id)} className="mt-10 w-full rounded-full bg-primary py-5 text-lg text-primary-foreground transition hover:bg-accent hover:text-accent-foreground md:w-auto md:px-16">Add to bag</button>
+            <button disabled={p.stock === 0} onClick={() => add(p.id)} className="mt-10 disabled:opacity-40 w-full rounded-full bg-primary py-5 text-lg text-primary-foreground transition hover:bg-accent hover:text-accent-foreground md:w-auto md:px-16">{p.stock === 0 ? "Sold out" : "Add to bag"}</button>
           </div>
         </div>
         <h2 className="mt-24 mb-8 font-display text-4xl">You may also like</h2>

@@ -7,7 +7,7 @@ import coffee from "@/assets/p-coffee.jpg";
 import toy from "@/assets/p-toy.jpg";
 import yoga from "@/assets/p-yoga.jpg";
 
-export type Product = { id: string; name: string; category: string; price: number; image: string; tone: string; blurb: string };
+export type Product = { id: string; name: string; category: string; price: number; image: string; tone: string; blurb: string; stock?: number | undefined };
 
 export const products: Product[] = [
   { id: "halo-headphones", name: "Halo Wireless Headphones", category: "Tech", price: 249, image: headphones, tone: "bg-tone-sage", blurb: "Plush over-ear comfort, 40-hour battery and studio-grade sound in a soft matte shell." },

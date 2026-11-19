@@ -7,9 +7,9 @@ export const CONVEX_URL = import.meta.env['VITE_CONVEX_URL'] || "https://diligen
 export const listProductsRef = makeFunctionReference<"query", Record<string, never>, Remote[]>("products:list");
 const tones = ["bg-tone-sage", "bg-tone-sand", "bg-tone-sky", "bg-tone-blush"];
 
-export type Remote = { slug: string; name: string; category: string; price: number; image: string; blurb: string };
+export type Remote = { slug: string; name: string; category: string; price: number; image: string; blurb: string; stock?: number };
 export function toProduct(r: Remote, i: number): Product {
-  return { id: r.slug, name: r.name, category: r.category, price: r.price, image: r.image, blurb: r.blurb, tone: tones[i % tones.length] ?? "bg-tone-sand" };
+  return { id: r.slug, name: r.name, category: r.category, price: r.price, image: r.image, blurb: r.blurb, stock: r.stock, tone: tones[i % tones.length] ?? "bg-tone-sand" };
 }
 export function mergeProducts(base: Product[], extra: Product[]) {
   const map = new Map(base.map((p) => [p.id, p]));

@@ -4,13 +4,17 @@ import { useWishlist } from "@/lib/wishlist";
 import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/products";
+import { useEffect, useState } from "react";
+import { q } from "@/lib/admin-api";
 
 export function Shell({ children }: { children: ReactNode }) {
   const { ids } = useWishlist();
+  const [banner, setBanner] = useState("Free shipping over $75 · 30-day returns");
+  useEffect(() => { q("settings:get", {}).then((r) => { if (r) setBanner(r.open ? r.banner : "The shop is closed right now"); }).catch(() => {}); }, []);
   const { count, open, setOpen, lines, setQty, total } = useCart();
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="bg-primary py-2 text-center text-xs tracking-widest text-primary-foreground uppercase">Free shipping over $75 · 30-day returns</div>
+      <div className="bg-primary py-2 text-center text-xs tracking-widest text-primary-foreground uppercase">{banner}</div>
       <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <Link to="/" className="font-display text-3xl italic">Everyday<span className="text-accent">.</span></Link>
