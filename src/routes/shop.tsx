@@ -125,7 +125,7 @@ function Shop() {
               </>
             )}
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <button onClick={() => setShowFilters((v) => !v)} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:border-primary"><SlidersHorizontal className="h-4 w-4" /> Filters</button>
             <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort products" className="rounded-full border border-border bg-card px-4 py-2 text-sm outline-none">
               <option value="featured">Featured</option><option value="newest">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name A–Z</option>

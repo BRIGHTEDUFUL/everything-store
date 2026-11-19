@@ -80,7 +80,7 @@ export default function Dashboard({
         </button>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
         <Stat label="Revenue" value={money(revenue)} sub="From paid orders" tone="accent" />
         <Stat label="Orders" value={data.orders.length} sub={`${paid.length} paid`} />
         <Stat label="Units sold" value={units} sub="Across paid orders" />
