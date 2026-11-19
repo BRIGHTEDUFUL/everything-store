@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { q, m, uploadPhoto, type AdminProduct, type Movement, type Order, type Settings } from "@/lib/admin-api";
+import { q, m, uploadPhoto, type AdminProduct, type Lead, type Movement, type Order, type Settings } from "@/lib/admin-api";
 import { methodLabel } from "@/lib/payment-info";
 import { money } from "@/lib/products";
 
@@ -41,10 +41,11 @@ function Admin() {
 }
 
 function Dashboard({ k, logout }: { k: string; logout: () => void }) {
-  const [tab, setTab] = useState<"products" | "orders" | "history" | "settings">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "inbox" | "history" | "settings">("products");
   const [items, setItems] = useState<AdminProduct[]>([]);
   const [moves, setMoves] = useState<Movement[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [leads, setLeads] = useState<Lead[]>([]);
   const [edit, setEdit] = useState<AdminProduct | null>(null);
   const [msg, setMsg] = useState("");
   const [find, setFind] = useState("");
@@ -52,6 +53,7 @@ function Dashboard({ k, logout }: { k: string; logout: () => void }) {
     setItems(await q("products:adminList", { key: k }));
     setMoves(await q("products:movements", { key: k }));
     setOrders(await q("orders:adminList", { key: k }));
+    setLeads(await q("leads:adminList", { key: k }));
   };
   useEffect(() => { load().catch((e) => setMsg(String(e.message ?? e))); }, []);
   const run = async (f: () => Promise<unknown>, done: string) => { try { await f(); setMsg(done); await load(); } catch (e) { setMsg((e as Error).message); } };
@@ -74,7 +76,7 @@ function Dashboard({ k, logout }: { k: string; logout: () => void }) {
             <div key={l} className="rounded-3xl bg-card p-5"><p className="text-sm text-muted-foreground">{l}</p><p className="font-display text-4xl">{v}</p></div>
           ))}
         </div>
-        <div className="flex gap-2">{(["products", "orders", "history", "settings"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-full px-4 py-2 text-sm capitalize ${tab === t ? "bg-primary text-primary-foreground" : "border border-border"}`}>{t}</button>)}</div>
+        <div className="flex gap-2">{(["products", "orders", "inbox", "history", "settings"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-full px-4 py-2 text-sm capitalize ${tab === t ? "bg-primary text-primary-foreground" : "border border-border"}`}>{t}</button>)}</div>
         {msg && <p className="rounded-xl bg-muted p-3 text-sm">{msg}</p>}
 
         {tab === "products" && (<>
@@ -130,6 +132,22 @@ function Dashboard({ k, logout }: { k: string; logout: () => void }) {
               </div>
             ))}
             {!orders.length && <p className="rounded-3xl bg-card p-6 text-center text-muted-foreground">No orders yet.</p>}
+          </div>
+        )}
+
+        {tab === "inbox" && (
+          <div className="space-y-3">
+            {leads.map((l) => (
+              <div key={l._id} className="rounded-3xl bg-card p-5 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium">{l.name || l.email}</p>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs uppercase">{l.type}</span>
+                </div>
+                <p className="text-xs text-muted-foreground">{l.email} · {new Date(l.createdAt).toLocaleString()}</p>
+                {l.message && <p className="mt-3 whitespace-pre-wrap">{l.message}</p>}
+              </div>
+            ))}
+            {!leads.length && <p className="rounded-3xl bg-card p-6 text-center text-muted-foreground">No messages or sign-ups yet.</p>}
           </div>
         )}
 

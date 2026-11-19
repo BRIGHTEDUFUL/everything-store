@@ -5,12 +5,14 @@ import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/products";
 import { useEffect, useState } from "react";
-import { q } from "@/lib/admin-api";
+import { m, q } from "@/lib/admin-api";
 
 export function Shell({ children }: { children: ReactNode }) {
   const { ids } = useWishlist();
   const navigate = useNavigate();
   const [banner, setBanner] = useState("Free shipping over GH₵500 · 30-day returns");
+  const [email, setEmail] = useState("");
+  const [joined, setJoined] = useState(false);
   useEffect(() => { q("settings:get", {}).then((r) => { if (r) setBanner(r.open ? r.banner : "The shop is closed right now"); }).catch(() => {}); }, []);
   const { count, open, setOpen, lines, setQty, total } = useCart();
   return (
@@ -33,8 +35,15 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="mt-24 bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-3">
           <div><p className="font-display text-5xl italic">Everyday<span className="text-accent">.</span></p><p className="mt-3 text-sm opacity-70">Good things, for every part of life.</p></div>
-          <div className="text-sm opacity-80 space-y-2"><p>Shipping & returns</p><p>Contact</p><p>FAQ</p></div>
-          <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}><input placeholder="Your email" className="flex-1 rounded-full bg-primary-foreground/10 px-4 py-3 text-sm outline-none placeholder:text-primary-foreground/50" /><button className="rounded-full bg-accent px-5 text-sm text-accent-foreground">Join</button></form>
+          <div className="text-sm opacity-80 space-y-2">
+            <Link to="/shipping" className="block hover:text-accent">Shipping & returns</Link>
+            <Link to="/contact" className="block hover:text-accent">Contact</Link>
+            <Link to="/faq" className="block hover:text-accent">FAQ</Link>
+          </div>
+          <form className="flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (!email.trim()) return; try { await m("leads:subscribe", { email }); setJoined(true); } catch { /* ignore */ } }}>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" aria-label="Your email" className="flex-1 rounded-full bg-primary-foreground/10 px-4 py-3 text-sm outline-none placeholder:text-primary-foreground/50" />
+            <button className="rounded-full bg-accent px-5 text-sm text-accent-foreground">{joined ? "Joined ✓" : "Join"}</button>
+          </form>
         </div>
       </footer>
       <div className={`fixed inset-0 z-40 bg-foreground/40 transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setOpen(false)} />

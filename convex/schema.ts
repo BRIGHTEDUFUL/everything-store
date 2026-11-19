@@ -23,6 +23,15 @@ export default defineSchema({
     reason: v.string(),
     at: v.number(),
   }).index("by_at", ["at"]),
+  leads: defineTable({
+    type: v.union(v.literal("newsletter"), v.literal("contact")),
+    email: v.string(),
+    name: v.optional(v.string()),
+    message: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_email", ["email"])
+    .index("by_createdAt", ["createdAt"]),
   orders: defineTable({
     reference: v.string(),
     items: v.array(

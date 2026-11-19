@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Star } from "lucide-react";
+import { ArrowLeft, Truck } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { products, money } from "@/lib/products";
@@ -40,7 +40,7 @@ function ProductPage() {
           <div className="md:pt-10">
             <p className="text-sm tracking-widest text-muted-foreground uppercase">{p.category}</p>
             <h1 className="mt-3 font-display text-5xl md:text-7xl">{p.name}</h1>
-            <div className="mt-4 flex items-center gap-1 text-accent">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}<span className="ml-2 text-sm text-muted-foreground">4.9 · 128 reviews</span></div>
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-xs text-muted-foreground"><Truck className="h-4 w-4 text-accent" /> Free shipping over GH₵500 · 30-day returns</div>
             <p className="mt-6 text-3xl">{money(p.price)}</p>
             <p className="mt-6 max-w-md text-lg text-muted-foreground">{p.blurb}</p>
             <button disabled={p.stock === 0} onClick={() => add(p.id)} className="mt-10 disabled:opacity-40 w-full rounded-full bg-primary py-5 text-lg text-primary-foreground transition hover:bg-accent hover:text-accent-foreground md:w-auto md:px-16">{p.stock === 0 ? "Sold out" : "Add to bag"}</button>

@@ -11,6 +11,7 @@
 import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
 import type * as http from "../http.js";
+import type * as leads from "../leads.js";
 import type * as orders from "../orders.js";
 import type * as paystack from "../paystack.js";
 import type * as products from "../products.js";
@@ -26,6 +27,7 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   auth: typeof auth;
   http: typeof http;
+  leads: typeof leads;
   orders: typeof orders;
   paystack: typeof paystack;
   products: typeof products;

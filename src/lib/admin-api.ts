@@ -23,6 +23,14 @@ export type Settings = {
   bankDetails?: string;
   codNote?: string;
 };
+export type Lead = {
+  _id: string;
+  type: "newsletter" | "contact";
+  email: string;
+  name?: string;
+  message?: string;
+  createdAt: number;
+};
 export type PaymentMethod = "paystack" | "mtn-momo" | "telecel-cash" | "airteltigo-money" | "cod" | "bank";
 export type Order = {
   _id: string;
