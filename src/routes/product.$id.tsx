@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Truck } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Truck, Minus, Plus } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { products, money } from "@/lib/products";
@@ -31,6 +32,9 @@ function ProductPage() {
   const p = Route.useLoaderData();
   const { add } = useCart();
   const all = useProducts();
+  const [qty, setQty] = useState(1);
+  const max = p.stock ?? 99;
+  const soldOut = p.stock === 0;
   return (
     <Shell>
       <div className="mx-auto max-w-7xl px-5 py-10">
@@ -41,9 +45,23 @@ function ProductPage() {
             <p className="text-sm tracking-widest text-muted-foreground uppercase">{p.category}</p>
             <h1 className="mt-3 font-display text-5xl md:text-7xl">{p.name}</h1>
             <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-xs text-muted-foreground"><Truck className="h-4 w-4 text-accent" /> Free shipping over GH₵500 · 30-day returns</div>
-            <p className="mt-6 text-3xl">{money(p.price)}</p>
+            <div className="mt-6 flex items-end gap-4">
+              <p className="tabular text-3xl">{money(p.price)}</p>
+              {p.stock !== undefined && p.stock > 0 && p.stock <= 5 && (
+                <span className="mb-1 rounded-full bg-accent/15 px-3 py-1 text-xs text-accent">Only {p.stock} left</span>
+              )}
+            </div>
             <p className="mt-6 max-w-md text-lg text-muted-foreground">{p.blurb}</p>
-            <button disabled={p.stock === 0} onClick={() => add(p.id)} className="mt-10 disabled:opacity-40 w-full rounded-full bg-primary py-5 text-lg text-primary-foreground transition hover:bg-accent hover:text-accent-foreground md:w-auto md:px-16">{p.stock === 0 ? "Sold out" : "Add to bag"}</button>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <div className="inline-flex items-center gap-4 rounded-full border border-border px-5 py-3">
+                <button aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} className="text-muted-foreground transition hover:text-foreground"><Minus className="h-4 w-4" /></button>
+                <span className="tabular w-6 text-center">{qty}</span>
+                <button aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(max, q + 1))} className="text-muted-foreground transition hover:text-foreground"><Plus className="h-4 w-4" /></button>
+              </div>
+              <button disabled={soldOut} onClick={() => add(p.id, qty)} className="w-full rounded-full bg-primary px-10 py-4 text-base text-primary-foreground shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-foreground disabled:opacity-40 sm:w-auto">
+                {soldOut ? "Sold out" : `Add to bag · ${money(p.price * qty)}`}
+              </button>
+            </div>
           </div>
         </div>
         <h2 className="mt-24 mb-8 font-display text-4xl">You may also like</h2>

@@ -69,7 +69,7 @@ function Index() {
       <section id="story" className="mx-auto mt-24 max-w-7xl px-5">
         <div className="grid gap-6 rounded-[2.5rem] bg-accent p-10 text-accent-foreground md:grid-cols-3 md:p-16">
           {[[Truck, "Free shipping", "On every order over GH₵500."], [RotateCcw, "Easy returns", "30 days, no questions asked."], [ShieldCheck, "Secure checkout", "Pay securely with Paystack or MoMo."]].map(([Icon, t, d]: any) => (
-            <div key={t}><Icon className="mb-4 h-8 w-8" /><p className="font-display text-3xl">{t}</p><p className="mt-1 opacity-80">{d}</p></div>
+            <div key={t}><Icon className="mb-4 h-8 w-8" /><p className="font-display text-3xl">{t}</p><p className="mt-1">{d}</p></div>
           ))}
         </div>
       </section>

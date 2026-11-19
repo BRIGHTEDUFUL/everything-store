@@ -41,7 +41,6 @@ function Contact() {
   return (
     <Shell>
       <section className="mx-auto max-w-6xl px-5 pt-14 pb-10">
-        <p className="mb-4 inline-block rounded-full border border-border px-4 py-1 text-xs tracking-widest uppercase">We're here to help</p>
         <h1 className="font-display text-6xl leading-none md:text-8xl">Let's <em className="text-accent">talk.</em></h1>
         <p className="mt-6 max-w-lg text-lg text-muted-foreground">
           Something on your mind? Drop us a note and we'll get back to you. For order questions, include your order reference.
@@ -73,7 +72,7 @@ function Contact() {
             <div className="rounded-[2rem] bg-accent p-8 text-accent-foreground">
               <Mail className="mb-5 h-8 w-8" />
               <p className="font-display text-3xl">Prefer email?</p>
-              <p className="mt-2 text-sm opacity-80">Write to us any time and we'll reply as soon as we can.</p>
+              <p className="mt-2 text-sm">Write to us any time and we'll reply as soon as we can.</p>
               <p className="mt-6 text-sm font-semibold">hello@everyday.store</p>
             </div>
             <div className="rounded-[2rem] bg-muted p-8">

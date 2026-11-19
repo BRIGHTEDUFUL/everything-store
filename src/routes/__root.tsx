@@ -15,6 +15,7 @@ import { ProductsProvider } from "../lib/products-store";
 import { WishlistProvider } from "../lib/wishlist";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -128,6 +129,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <ProductsProvider><CartProvider><WishlistProvider>
         <Outlet />
+        <Toaster position="bottom-right" />
       </WishlistProvider></CartProvider></ProductsProvider>
     </QueryClientProvider>
   );

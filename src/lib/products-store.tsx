@@ -22,7 +22,14 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const [list, setList] = useState<Product[]>(starter);
   useEffect(() => {
     new ConvexHttpClient(CONVEX_URL).query(listProductsRef, {})
-      .then((rows: Remote[]) => setList(mergeProducts(starter, rows.map(toProduct))))
+      .then((rows: Remote[]) => {
+        const merged = mergeProducts(starter, rows.map(toProduct));
+        // Keep the bundled asset for catalog items so the swap to Convex data never flashes a re-download.
+        setList(merged.map((p) => {
+          const base = starter.find((s) => s.id === p.id);
+          return base ? { ...p, image: base.image, tone: base.tone } : p;
+        }));
+      })
       .catch((e) => console.warn("Convex products unavailable, using starter catalog", e));
   }, []);
   return <Ctx.Provider value={list}>{children}</Ctx.Provider>;

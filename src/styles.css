@@ -95,7 +95,7 @@
   --muted: oklch(0.93 0.02 80);
   --muted-foreground: oklch(0.5 0.02 50);
   --accent: oklch(0.66 0.19 40);
-  --accent-foreground: oklch(0.99 0.005 80);
+  --accent-foreground: oklch(0.18 0.02 40);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.929 0.013 255.508);
@@ -163,4 +163,26 @@
 }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@layer base { html { scroll-behavior: smooth; } body { font-family: var(--font-sans); } }
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font-sans); }
+  ::selection { background: var(--accent); color: var(--accent-foreground); }
+  * { caret-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--background); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border: 2px solid var(--background); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
+}
+@layer utilities {
+  .font-display { letter-spacing: -0.02em; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -23,6 +23,16 @@ npm i
 npm run dev
 ```
 
+## Production deployment
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for the full, ordered production runbook: Convex
+prod credentials → `npx convex deploy --prod` → set `ADMIN_KEY` and
+`PAYSTACK_SECRET_KEY` via `npx convex env set ... --prod` → seed products/images
+into prod → `npm run build` with the prod `VITE_CONVEX_URL` →
+`npx wrangler deploy --config wrangler.jsonc` → register the Paystack webhook. Copy
+[`.env.example`](./.env.example) to `.env.local` for local values; never commit
+secrets.
+
 ## Payments & deployment setup
 
 Currency: **Ghana Cedis (GHS)**. Paystack amounts are sent in pesewas (`cedis × 100`).
@@ -56,6 +66,8 @@ Set the payment numbers/account details under **Admin → Settings** — custome
 checkout and on their order confirmation. Admin marks these orders as paid under **Admin → Orders**.
 
 ### Cloudflare
-`npm run build` produces a Cloudflare Worker (`cloudflare-module` preset) in `.output/`.
-Deploy with `npx nitro deploy --prebuilt` or `npx wrangler deploy` (requires Cloudflare auth:
-`npx wrangler login` or a `CLOUDFLARE_API_TOKEN` environment variable).
+`npm run build` produces a Cloudflare Worker (`cloudflare-module` preset) in `.output/`
+(`.output/server/index.mjs` plus `.output/public` assets). Deploy from the repository
+root with `npx wrangler deploy --config wrangler.jsonc` (see the root `wrangler.jsonc`);
+`npx nitro deploy --prebuilt` also works. Requires Cloudflare auth: `npx wrangler login`
+or a `CLOUDFLARE_API_TOKEN` environment variable. See [DEPLOYMENT.md](./DEPLOYMENT.md).

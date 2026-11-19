@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
+import { CreditCard, Smartphone, Landmark, Banknote, Check } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/products";
@@ -16,13 +17,13 @@ export const Route = createFileRoute("/checkout")({
   component: Checkout,
 });
 
-const methods: { id: PaymentMethod; label: string; hint: string }[] = [
-  { id: "paystack", label: "Paystack", hint: "Card or bank — secure hosted checkout" },
-  { id: "mtn-momo", label: "MTN MoMo", hint: "Mobile money" },
-  { id: "telecel-cash", label: "Telecel Cash", hint: "Mobile money" },
-  { id: "airteltigo-money", label: "AirtelTigo Money", hint: "Mobile money" },
-  { id: "bank", label: "Bank Transfer", hint: "Direct deposit" },
-  { id: "cod", label: "Cash on Delivery", hint: "Pay when it arrives" },
+const methods: { id: PaymentMethod; label: string; hint: string; icon: typeof CreditCard }[] = [
+  { id: "paystack", label: "Paystack", hint: "Card or bank — hosted checkout", icon: CreditCard },
+  { id: "mtn-momo", label: "MTN MoMo", hint: "Mobile money", icon: Smartphone },
+  { id: "telecel-cash", label: "Telecel Cash", hint: "Mobile money", icon: Smartphone },
+  { id: "airteltigo-money", label: "AirtelTigo Money", hint: "Mobile money", icon: Smartphone },
+  { id: "bank", label: "Bank Transfer", hint: "Direct deposit", icon: Landmark },
+  { id: "cod", label: "Cash on Delivery", hint: "Pay when it arrives", icon: Banknote },
 ];
 
 const input = "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary";
@@ -40,7 +41,7 @@ function Checkout() {
     q("settings:get", {}).then((r: Settings | null) => setSettings(r)).catch(() => {});
   }, []);
 
-  const shipping = total >= (settings?.freeShipping ?? 500) ? 0 : (settings?.shippingFee ?? 50);
+  const shipping = !lines.length || total >= (settings?.freeShipping ?? 500) ? 0 : (settings?.shippingFee ?? 50);
   const grand = total + shipping;
   const closed = settings?.open === false;
 
@@ -108,17 +109,30 @@ function Checkout() {
             <div>
               <h2 className="mb-4 font-display text-3xl">Payment method</h2>
               <div className="grid gap-3 sm:grid-cols-2">
-                {methods.map((mth) => (
-                  <button
-                    type="button"
-                    key={mth.id}
-                    onClick={() => setMethod(mth.id)}
-                    className={`rounded-2xl border p-4 text-left transition ${method === mth.id ? "border-primary bg-accent/10" : "border-border hover:border-primary"}`}
-                  >
-                    <span className="block font-medium">{mth.label}</span>
-                    <span className="text-xs text-muted-foreground">{mth.hint}</span>
-                  </button>
-                ))}
+                {methods.map((mth) => {
+                  const Icon = mth.icon;
+                  const active = method === mth.id;
+                  return (
+                    <button
+                      type="button"
+                      key={mth.id}
+                      aria-pressed={active}
+                      onClick={() => setMethod(mth.id)}
+                      className={`group relative flex items-center gap-3 rounded-2xl border p-4 text-left transition-all duration-200 ${
+                        active ? "border-primary bg-accent/10 shadow-soft" : "border-border hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-soft"
+                      }`}
+                    >
+                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors ${active ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground group-hover:text-foreground"}`}>
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="flex-1">
+                        <span className="block text-sm font-medium">{mth.label}</span>
+                        <span className="text-xs text-muted-foreground">{mth.hint}</span>
+                      </span>
+                      {active && <Check className="h-4 w-4 text-accent" />}
+                    </button>
+                  );
+                })}
               </div>
               <p className="mt-4 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">{paymentDetails(method, settings)}</p>
             </div>

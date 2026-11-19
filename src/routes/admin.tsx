@@ -30,7 +30,7 @@ function Admin() {
     <main className="grid min-h-screen place-items-center bg-background p-5">
       <form onSubmit={(e) => { e.preventDefault(); check(key); }} className="w-full max-w-sm space-y-4 rounded-3xl bg-card p-8 shadow-xl">
         <h1 className="font-display text-4xl italic">Owner area</h1>
-        <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Owner key" className={input} />
+        <input type="password" autoComplete="current-password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Owner key" className={input} />
         {err && <p className="text-sm text-destructive">{err}</p>}
         <button className={`${btn} w-full`}>Enter</button>
         <Link to="/" className="block text-center text-sm text-muted-foreground">Back to shop</Link>

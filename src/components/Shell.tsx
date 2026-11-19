@@ -31,17 +31,17 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      {children}
+      <main>{children}</main>
       <footer className="mt-24 bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-3">
-          <div><p className="font-display text-5xl italic">Everyday<span className="text-accent">.</span></p><p className="mt-3 text-sm opacity-70">Good things, for every part of life.</p></div>
-          <div className="text-sm opacity-80 space-y-2">
+          <div><p className="font-display text-5xl italic">Everyday<span className="text-accent">.</span></p><p className="mt-3 text-sm text-primary-foreground/90">Good things, for every part of life.</p></div>
+          <div className="text-sm text-primary-foreground/95 space-y-2">
             <Link to="/shipping" className="block hover:text-accent">Shipping & returns</Link>
             <Link to="/contact" className="block hover:text-accent">Contact</Link>
             <Link to="/faq" className="block hover:text-accent">FAQ</Link>
           </div>
           <form className="flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (!email.trim()) return; try { await m("leads:subscribe", { email }); setJoined(true); } catch { /* ignore */ } }}>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" aria-label="Your email" className="flex-1 rounded-full bg-primary-foreground/10 px-4 py-3 text-sm outline-none placeholder:text-primary-foreground/50" />
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" aria-label="Your email" className="flex-1 rounded-full bg-primary-foreground/10 px-4 py-3 text-sm outline-none placeholder:text-primary-foreground/80" />
             <button className="rounded-full bg-accent px-5 text-sm text-accent-foreground">{joined ? "Joined ✓" : "Join"}</button>
           </form>
         </div>

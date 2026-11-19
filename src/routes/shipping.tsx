@@ -49,7 +49,6 @@ function Shipping() {
   return (
     <Shell>
       <section className="mx-auto max-w-5xl px-5 pt-14 pb-10">
-        <p className="mb-4 inline-block rounded-full border border-border px-4 py-1 text-xs tracking-widest uppercase">Good to know</p>
         <h1 className="font-display text-6xl leading-none md:text-8xl">Shipping <em className="text-accent">& returns.</em></h1>
         <p className="mt-6 max-w-xl text-lg text-muted-foreground">Simple, straightforward, and no surprises at checkout.</p>
 
@@ -68,7 +67,7 @@ function Shipping() {
         <div className="mt-10 flex flex-wrap items-center justify-between gap-5 rounded-[2rem] bg-accent p-10 text-accent-foreground">
           <div>
             <p className="font-display text-4xl">Need a hand?</p>
-            <p className="mt-1 text-sm opacity-80">Tell us what happened and we'll sort it out.</p>
+            <p className="mt-1 text-sm">Tell us what happened and we'll sort it out.</p>
           </div>
           <Link to="/contact" className="rounded-full bg-primary px-7 py-3 text-sm text-primary-foreground">Contact us</Link>
         </div>

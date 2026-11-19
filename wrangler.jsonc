@@ -1,0 +1,24 @@
+// Deploy configuration for the PREBUILT Nitro Worker.
+// Build first from the repository root: npm run build
+//   -> .output/public         static assets (ASSETS binding)
+//   -> .output/server/index.mjs  Cloudflare Worker entry point
+// Nitro already bundles the Worker, so no_bundle is true and .mjs/.js files
+// are treated as ES modules (mirrors the generated .output/server/wrangler.json).
+// Deploy from the repository root: npx wrangler deploy
+{
+  "name": "brighteduful-everything-store",
+  "compatibility_date": "2026-11-19",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": ".output/server/index.mjs",
+  "no_bundle": true,
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".output/public"
+  },
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": ["**/*.mjs", "**/*.js"]
+    }
+  ]
+}

@@ -52,7 +52,6 @@ function Faq() {
   return (
     <Shell>
       <section className="mx-auto max-w-4xl px-5 pt-14 pb-10">
-        <p className="mb-4 inline-block rounded-full border border-border px-4 py-1 text-xs tracking-widest uppercase">The details</p>
         <h1 className="font-display text-6xl leading-none md:text-8xl">Good <em className="text-accent">questions.</em></h1>
         <p className="mt-6 max-w-lg text-lg text-muted-foreground">Everything you might want to know before you shop — and after.</p>
 
@@ -67,7 +66,7 @@ function Faq() {
 
         <div className="mt-10 rounded-[2rem] bg-accent p-10 text-center text-accent-foreground">
           <p className="font-display text-4xl">Still wondering?</p>
-          <p className="mt-2 text-sm opacity-80">We're happy to help with anything at all.</p>
+          <p className="mt-2 text-sm">We're happy to help with anything at all.</p>
           <Link to="/contact" className="mt-6 inline-block rounded-full bg-primary px-7 py-3 text-sm text-primary-foreground">Get in touch</Link>
         </div>
       </section>
