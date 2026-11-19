@@ -33,6 +33,16 @@ into prod → `npm run build` with the prod `VITE_CONVEX_URL` →
 [`.env.example`](./.env.example) to `.env.local` for local values; never commit
 secrets.
 
+## Working in Lovable
+
+This repo is connected to Lovable. Commits pushed to `main` sync back into the Lovable editor — always make normal commits; never force-push, rebase or amend pushed commits, or the project history in Lovable will be lost.
+
+- Use **npm**, not Bun, for installs and scripts.
+- The app runs in Lovable's preview without any env vars: the Convex client falls back to the connected dev deployment URL.
+- To point a Lovable session at a different Convex deployment, set `VITE_CONVEX_URL` (and `CONVEX_DEPLOY_KEY` if pushing functions from that session) in **Lovable → Secrets**. Never put those values in repo files.
+- `ADMIN_KEY` and `PAYSTACK_SECRET_KEY` belong in the Convex deployment's environment (`npx convex env set ...`), not in the repo or the browser.
+- Generated files (`convex/_generated/**`, `src/routeTree.gen.ts`) are refreshed by the Convex CLI and Vite plugin — don't hand-edit them.
+
 ## Payments & deployment setup
 
 Currency: **Ghana Cedis (GHS)**. Paystack amounts are sent in pesewas (`cedis × 100`).
