@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ShoppingBag, X, Minus, Plus, Heart } from "lucide-react";
 import { useWishlist } from "@/lib/wishlist";
 import type { ReactNode } from "react";
@@ -9,7 +9,8 @@ import { q } from "@/lib/admin-api";
 
 export function Shell({ children }: { children: ReactNode }) {
   const { ids } = useWishlist();
-  const [banner, setBanner] = useState("Free shipping over $75 · 30-day returns");
+  const navigate = useNavigate();
+  const [banner, setBanner] = useState("Free shipping over GH₵500 · 30-day returns");
   useEffect(() => { q("settings:get", {}).then((r) => { if (r) setBanner(r.open ? r.banner : "The shop is closed right now"); }).catch(() => {}); }, []);
   const { count, open, setOpen, lines, setQty, total } = useCart();
   return (
@@ -50,7 +51,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           ))}
         </div>
-        <div className="border-t border-border p-5"><div className="mb-4 flex justify-between text-lg"><span>Subtotal</span><span className="font-semibold">{money(total)}</span></div><button disabled={!lines.length} className="w-full rounded-full bg-accent py-4 font-medium text-accent-foreground disabled:opacity-40">Checkout</button></div>
+        <div className="border-t border-border p-5"><div className="mb-4 flex justify-between text-lg"><span>Subtotal</span><span className="font-semibold">{money(total)}</span></div><button disabled={!lines.length} onClick={() => { setOpen(false); navigate({ to: "/checkout" }); }} className="w-full rounded-full bg-accent py-4 font-medium text-accent-foreground disabled:opacity-40">Checkout</button></div>
       </aside>
     </div>
   );

@@ -1,0 +1,157 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { Shell } from "@/components/Shell";
+import { useCart } from "@/lib/cart";
+import { money } from "@/lib/products";
+import { act, m, q, type PaymentMethod, type Settings } from "@/lib/admin-api";
+import { paymentDetails } from "@/lib/payment-info";
+
+export const Route = createFileRoute("/checkout")({
+  head: () => ({
+    meta: [
+      { title: "Checkout — Everyday" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Checkout,
+});
+
+const methods: { id: PaymentMethod; label: string; hint: string }[] = [
+  { id: "paystack", label: "Paystack", hint: "Card or bank — secure hosted checkout" },
+  { id: "mtn-momo", label: "MTN MoMo", hint: "Mobile money" },
+  { id: "telecel-cash", label: "Telecel Cash", hint: "Mobile money" },
+  { id: "airteltigo-money", label: "AirtelTigo Money", hint: "Mobile money" },
+  { id: "bank", label: "Bank Transfer", hint: "Direct deposit" },
+  { id: "cod", label: "Cash on Delivery", hint: "Pay when it arrives" },
+];
+
+const input = "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary";
+
+function Checkout() {
+  const { lines, total, clear } = useCart();
+  const navigate = useNavigate();
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [method, setMethod] = useState<PaymentMethod>("paystack");
+  const [form, setForm] = useState({ email: "", name: "", phone: "", address: "", city: "", note: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    q("settings:get", {}).then((r: Settings | null) => setSettings(r)).catch(() => {});
+  }, []);
+
+  const shipping = total >= (settings?.freeShipping ?? 500) ? 0 : (settings?.shippingFee ?? 50);
+  const grand = total + shipping;
+  const closed = settings?.open === false;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!lines.length) return setError("Your bag is empty.");
+    setBusy(true);
+    setError("");
+    try {
+      const result = await m("orders:create", {
+        items: lines.map((l) => ({ slug: l.id, qty: l.qty })),
+        paymentMethod: method,
+        customer: form,
+      });
+      if (method === "paystack") {
+        const { authorizationUrl } = await act("paystack:initialize", {
+          reference: result.reference,
+          amountInSubunits: result.amountInSubunits,
+          email: form.email,
+          returnUrl: `${window.location.origin}/order/${result.reference}?paystack=1`,
+        });
+        clear();
+        window.location.href = authorizationUrl;
+      } else {
+        clear();
+        navigate({ to: "/order/$id", params: { id: result.reference } });
+      }
+    } catch (err) {
+      setError((err as Error).message ?? "Could not place your order.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Shell>
+      <section className="mx-auto max-w-6xl px-5 pt-14 pb-10">
+        <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">← Back to shop</Link>
+        <h1 className="mt-6 font-display text-6xl">Checkout</h1>
+
+        {closed && (
+          <p className="mt-6 rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
+            The shop is closed right now. Please check back soon.
+          </p>
+        )}
+        {!lines.length && !closed && (
+          <p className="mt-6 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">
+            Your bag is empty. <Link to="/" className="underline">Browse the shop</Link>.
+          </p>
+        )}
+
+        <form onSubmit={submit} className="mt-10 grid gap-10 md:grid-cols-[1.4fr_1fr]">
+          <div className="space-y-10">
+            <div>
+              <h2 className="mb-4 font-display text-3xl">Your details</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="text-sm">Full name<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={input} /></label>
+                <label className="text-sm">Email<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={input} /></label>
+                <label className="text-sm">Phone<input required type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={input} /></label>
+                <label className="text-sm">City<input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={input} /></label>
+                <label className="text-sm sm:col-span-2">Delivery address<textarea required value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={input} /></label>
+                <label className="text-sm sm:col-span-2">Note (optional)<textarea value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className={input} /></label>
+              </div>
+            </div>
+
+            <div>
+              <h2 className="mb-4 font-display text-3xl">Payment method</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {methods.map((mth) => (
+                  <button
+                    type="button"
+                    key={mth.id}
+                    onClick={() => setMethod(mth.id)}
+                    className={`rounded-2xl border p-4 text-left transition ${method === mth.id ? "border-primary bg-accent/10" : "border-border hover:border-primary"}`}
+                  >
+                    <span className="block font-medium">{mth.label}</span>
+                    <span className="text-xs text-muted-foreground">{mth.hint}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-4 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">{paymentDetails(method, settings)}</p>
+            </div>
+          </div>
+
+          <aside className="h-fit rounded-3xl bg-card p-6 shadow-soft md:sticky md:top-28">
+            <h2 className="mb-6 font-display text-3xl">Order summary</h2>
+            <div className="space-y-4">
+              {lines.map((l) => (
+                <div key={l.id} className="flex gap-3">
+                  <img src={l.product.image} alt="" className="h-16 w-14 rounded-lg object-cover" />
+                  <div className="flex-1 text-sm">
+                    <p className="font-medium">{l.product.name}</p>
+                    <p className="text-muted-foreground">Qty {l.qty} × {money(l.product.price)}</p>
+                  </div>
+                  <p className="text-sm">{money(l.qty * l.product.price)}</p>
+                </div>
+              ))}
+              {!lines.length && <p className="text-sm text-muted-foreground">Nothing in your bag yet.</p>}
+            </div>
+            <div className="mt-6 space-y-2 border-t border-border pt-6 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{money(total)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span>{shipping === 0 ? "Free" : money(shipping)}</span></div>
+              <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold"><span>Total</span><span>{money(grand)}</span></div>
+            </div>
+            {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
+            <button disabled={busy || closed || !lines.length} className="mt-6 w-full rounded-full bg-primary py-4 font-medium text-primary-foreground disabled:opacity-40">
+              {busy ? "Placing order…" : method === "paystack" ? `Pay ${money(grand)} with Paystack` : "Place order"}
+            </button>
+            <p className="mt-4 text-center text-xs text-muted-foreground">All amounts in Ghana Cedis (GHS).</p>
+          </aside>
+        </form>
+      </section>
+    </Shell>
+  );
+}

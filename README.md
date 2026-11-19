@@ -22,3 +22,40 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Payments & deployment setup
+
+Currency: **Ghana Cedis (GHS)**. Paystack amounts are sent in pesewas (`cedis × 100`).
+
+### Convex
+The dev deployment is connected via `CONVEX_DEPLOY_KEY` in `.env.local` (gitignored).
+Functions are pushed with `npx convex dev --once`.
+
+Secrets live only on the Convex deployment:
+```sh
+npx convex env set ADMIN_KEY <owner-key>            # already set on dev
+npx convex env set PAYSTACK_SECRET_KEY sk_test_...  # set when keys are available
+```
+The admin key is entered at `/admin` to manage products, orders, stock and settings.
+
+### Paystack
+Checkout uses Paystack's hosted page: the server creates the transaction and returns an
+`authorization_url`. Register this webhook in the Paystack dashboard (use the **.convex.site** URL, not .convex.cloud):
+```
+https://<deployment>.convex.site/paystack/webhook
+```
+Dev deployment: `https://diligent-rat-701.convex.site/paystack/webhook`.
+The webhook verifies the `x-paystack-signature` HMAC-SHA512 header before marking an order paid.
+`src/routes/order.$id.tsx` also verifies the transaction on return as a fallback.
+
+Test cards: Paystack test mode provides a test card in its dashboard.
+
+### Manual payments
+MTN MoMo, Telecel Cash, AirtelTigo Money, Bank Transfer and Cash on Delivery are all supported.
+Set the payment numbers/account details under **Admin → Settings** — customers see these on
+checkout and on their order confirmation. Admin marks these orders as paid under **Admin → Orders**.
+
+### Cloudflare
+`npm run build` produces a Cloudflare Worker (`cloudflare-module` preset) in `.output/`.
+Deploy with `npx nitro deploy --prebuilt` or `npx wrangler deploy` (requires Cloudflare auth:
+`npx wrangler login` or a `CLOUDFLARE_API_TOKEN` environment variable).

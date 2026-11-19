@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { q, m, uploadPhoto, type AdminProduct, type Movement, type Settings } from "@/lib/admin-api";
+import { q, m, uploadPhoto, type AdminProduct, type Movement, type Order, type Settings } from "@/lib/admin-api";
+import { methodLabel } from "@/lib/payment-info";
 import { money } from "@/lib/products";
 
 export const Route = createFileRoute("/admin")({
@@ -40,13 +41,18 @@ function Admin() {
 }
 
 function Dashboard({ k, logout }: { k: string; logout: () => void }) {
-  const [tab, setTab] = useState<"products" | "history" | "settings">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "history" | "settings">("products");
   const [items, setItems] = useState<AdminProduct[]>([]);
   const [moves, setMoves] = useState<Movement[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [edit, setEdit] = useState<AdminProduct | null>(null);
   const [msg, setMsg] = useState("");
   const [find, setFind] = useState("");
-  const load = async () => { setItems(await q("products:adminList", { key: k })); setMoves(await q("products:movements", { key: k })); };
+  const load = async () => {
+    setItems(await q("products:adminList", { key: k }));
+    setMoves(await q("products:movements", { key: k }));
+    setOrders(await q("orders:adminList", { key: k }));
+  };
   useEffect(() => { load().catch((e) => setMsg(String(e.message ?? e))); }, []);
   const run = async (f: () => Promise<unknown>, done: string) => { try { await f(); setMsg(done); await load(); } catch (e) { setMsg((e as Error).message); } };
 
@@ -68,7 +74,7 @@ function Dashboard({ k, logout }: { k: string; logout: () => void }) {
             <div key={l} className="rounded-3xl bg-card p-5"><p className="text-sm text-muted-foreground">{l}</p><p className="font-display text-4xl">{v}</p></div>
           ))}
         </div>
-        <div className="flex gap-2">{(["products", "history", "settings"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-full px-4 py-2 text-sm capitalize ${tab === t ? "bg-primary text-primary-foreground" : "border border-border"}`}>{t}</button>)}</div>
+        <div className="flex gap-2">{(["products", "orders", "history", "settings"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-full px-4 py-2 text-sm capitalize ${tab === t ? "bg-primary text-primary-foreground" : "border border-border"}`}>{t}</button>)}</div>
         {msg && <p className="rounded-xl bg-muted p-3 text-sm">{msg}</p>}
 
         {tab === "products" && (<>
@@ -90,6 +96,42 @@ function Dashboard({ k, logout }: { k: string; logout: () => void }) {
             </table>
           </div>
         </>)}
+
+        {tab === "orders" && (
+          <div className="space-y-3">
+            {orders.map((o) => (
+              <div key={o._id} className="rounded-3xl bg-card p-5 text-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-display text-2xl">{money(o.total)} · {o.customer.name}</p>
+                    <p className="text-xs text-muted-foreground">{o.reference} · {new Date(o.createdAt).toLocaleString()} · {methodLabel[o.paymentMethod]}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${o.paymentStatus === "paid" ? "bg-emerald-100 text-emerald-800" : o.paymentStatus === "pending" ? "bg-amber-100 text-amber-800" : "bg-destructive/15 text-destructive"}`}>{o.paymentStatus}</span>
+                    <span className="rounded-full bg-muted px-3 py-1 text-xs uppercase">{o.fulfillmentStatus}</span>
+                  </div>
+                </div>
+                <p className="mt-3 text-muted-foreground">{o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{o.customer.email} · {o.customer.phone} · {o.customer.address}, {o.customer.city}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {o.paymentStatus === "pending" && (
+                    <>
+                      <button className={btn} onClick={() => run(() => m("orders:settle", { key: k, reference: o.reference, paymentStatus: "paid" }), "Marked as paid")}>Mark paid</button>
+                      <button className="rounded-full border border-border px-4 py-2 text-sm" onClick={() => run(() => m("orders:settle", { key: k, reference: o.reference, fulfillmentStatus: "cancelled" }), "Order cancelled")}>Cancel</button>
+                    </>
+                  )}
+                  {o.paymentStatus === "paid" && o.fulfillmentStatus === "processing" && (
+                    <button className={btn} onClick={() => run(() => m("orders:settle", { key: k, reference: o.reference, fulfillmentStatus: "shipped" }), "Marked as shipped")}>Mark shipped</button>
+                  )}
+                  {o.fulfillmentStatus === "shipped" && (
+                    <button className={btn} onClick={() => run(() => m("orders:settle", { key: k, reference: o.reference, fulfillmentStatus: "delivered" }), "Marked as delivered")}>Mark delivered</button>
+                  )}
+                </div>
+              </div>
+            ))}
+            {!orders.length && <p className="rounded-3xl bg-card p-6 text-center text-muted-foreground">No orders yet.</p>}
+          </div>
+        )}
 
         {tab === "history" && (
           <div className="rounded-3xl bg-card p-2 text-sm">{moves.map((x) => (
@@ -129,15 +171,38 @@ function Editor({ k, p, close, save }: { k: string; p: AdminProduct; close: () =
 }
 
 function SettingsForm({ k, run }: { k: string; run: (f: () => Promise<unknown>, d: string) => void }) {
-  const [s, setS] = useState<Settings>({ storeName: "Everyday", banner: "Free shipping over $75 · 30-day returns", freeShipping: 75, lowStockDefault: 5, open: true });
-  useEffect(() => { q("settings:get", {}).then((r) => r && setS({ storeName: r.storeName, banner: r.banner, freeShipping: r.freeShipping, lowStockDefault: r.lowStockDefault, open: r.open })).catch(() => {}); }, []);
+  const [s, setS] = useState<Settings>({
+    storeName: "Everyday",
+    banner: "Free shipping over GH₵500 · 30-day returns",
+    freeShipping: 500,
+    shippingFee: 50,
+    lowStockDefault: 5,
+    open: true,
+    momoMtn: "",
+    momoTelecel: "",
+    momoAirteltigo: "",
+    bankDetails: "",
+    codNote: "",
+  });
+  useEffect(() => {
+    q("settings:get", {})
+      .then((r: Settings | null) => r && setS((prev) => ({ ...prev, ...r })))
+      .catch(() => {});
+  }, []);
   return (
-    <form onSubmit={(e) => { e.preventDefault(); run(() => m("settings:update", { key: k, ...s }), "Settings saved"); }} className="max-w-lg space-y-3 rounded-3xl bg-card p-6">
+    <form onSubmit={(e) => { e.preventDefault(); run(() => m("settings:update", { key: k, ...s }), "Settings saved"); }} className="max-w-2xl space-y-3 rounded-3xl bg-card p-6">
       <label className="text-sm">Store name<input value={s.storeName} onChange={(e) => setS({ ...s, storeName: e.target.value })} className={input} /></label>
       <label className="text-sm">Top banner<input value={s.banner} onChange={(e) => setS({ ...s, banner: e.target.value })} className={input} /></label>
-      <label className="text-sm">Free shipping from<input type="number" value={s.freeShipping} onChange={(e) => setS({ ...s, freeShipping: Number(e.target.value) })} className={input} /></label>
+      <label className="text-sm">Free shipping from (GHS)<input type="number" value={s.freeShipping} onChange={(e) => setS({ ...s, freeShipping: Number(e.target.value) })} className={input} /></label>
+      <label className="text-sm">Flat shipping fee (GHS)<input type="number" value={s.shippingFee ?? 50} onChange={(e) => setS({ ...s, shippingFee: Number(e.target.value) })} className={input} /></label>
       <label className="text-sm">Default low-stock warning<input type="number" value={s.lowStockDefault} onChange={(e) => setS({ ...s, lowStockDefault: Number(e.target.value) })} className={input} /></label>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.open} onChange={(e) => setS({ ...s, open: e.target.checked })} /> Shop is open</label>
+      <h3 className="pt-4 font-display text-2xl">Manual payment details</h3>
+      <label className="text-sm">MTN MoMo number<input value={s.momoMtn ?? ""} onChange={(e) => setS({ ...s, momoMtn: e.target.value })} className={input} /></label>
+      <label className="text-sm">Telecel Cash number<input value={s.momoTelecel ?? ""} onChange={(e) => setS({ ...s, momoTelecel: e.target.value })} className={input} /></label>
+      <label className="text-sm">AirtelTigo Money number<input value={s.momoAirteltigo ?? ""} onChange={(e) => setS({ ...s, momoAirteltigo: e.target.value })} className={input} /></label>
+      <label className="text-sm">Bank details (account name, number, bank)<textarea value={s.bankDetails ?? ""} onChange={(e) => setS({ ...s, bankDetails: e.target.value })} className={input} /></label>
+      <label className="text-sm">Cash on Delivery note<textarea value={s.codNote ?? ""} onChange={(e) => setS({ ...s, codNote: e.target.value })} className={input} /></label>
       <button className={btn}>Save settings</button>
     </form>
   );

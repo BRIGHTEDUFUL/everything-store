@@ -9,7 +9,7 @@ import { useProducts } from "@/lib/products-store";
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
     { title: "Everyday — Shop good things for every part of life" },
-    { name: "description", content: "Tech, home, fashion, beauty, kitchen, kids and more — thoughtfully chosen and shipped free over $75." },
+    { name: "description", content: "Tech, home, fashion, beauty, kitchen, kids and more — thoughtfully chosen and shipped free over GH₵500." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
     { property: "og:title", content: "Everyday — Shop good things" },
@@ -68,7 +68,7 @@ function Index() {
 
       <section id="story" className="mx-auto mt-24 max-w-7xl px-5">
         <div className="grid gap-6 rounded-[2.5rem] bg-accent p-10 text-accent-foreground md:grid-cols-3 md:p-16">
-          {[[Truck, "Free shipping", "On every order over $75."], [RotateCcw, "Easy returns", "30 days, no questions asked."], [ShieldCheck, "Secure checkout", "Your details stay safe."]].map(([Icon, t, d]: any) => (
+          {[[Truck, "Free shipping", "On every order over GH₵500."], [RotateCcw, "Easy returns", "30 days, no questions asked."], [ShieldCheck, "Secure checkout", "Pay securely with Paystack or MoMo."]].map(([Icon, t, d]: any) => (
             <div key={t}><Icon className="mb-4 h-8 w-8" /><p className="font-display text-3xl">{t}</p><p className="mt-1 opacity-80">{d}</p></div>
           ))}
         </div>
