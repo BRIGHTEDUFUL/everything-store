@@ -9,6 +9,7 @@ const leadValidator = v.object({
   email: v.string(),
   name: v.optional(v.string()),
   message: v.optional(v.string()),
+  read: v.optional(v.boolean()),
   createdAt: v.number(),
 });
 
@@ -28,7 +29,7 @@ export const subscribe = mutation({
       .withIndex("by_email", (q) => q.eq("email", value))
       .first();
     if (!existing) {
-      await ctx.db.insert("leads", { type: "newsletter", email: value, createdAt: Date.now() });
+      await ctx.db.insert("leads", { type: "newsletter", email: value, read: false, createdAt: Date.now() });
     }
     return null;
   },
@@ -46,8 +47,19 @@ export const contact = mutation({
       email: value,
       name: name.trim(),
       message: message.trim(),
+      read: false,
       createdAt: Date.now(),
     });
+    return null;
+  },
+});
+
+export const markRead = mutation({
+  args: { key: v.string(), id: v.id("leads"), read: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { key, id, read }) => {
+    assertOwner(key);
+    await ctx.db.patch(id, { read });
     return null;
   },
 });

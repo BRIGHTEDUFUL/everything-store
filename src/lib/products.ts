@@ -7,7 +7,32 @@ import coffee from "@/assets/p-coffee.jpg";
 import toy from "@/assets/p-toy.jpg";
 import yoga from "@/assets/p-yoga.jpg";
 
-export type Product = { id: string; name: string; category: string; price: number; image: string; tone: string; blurb: string; stock?: number | undefined };
+export type Variant = {
+  label: string;
+  sku?: string;
+  priceDelta: number;
+  stock: number;
+  attributes?: { size?: string; colour?: string };
+};
+export type Product = {
+  id: string;
+  name: string;
+  category: string;
+  categoryId?: string | undefined;
+  price: number;
+  image: string;
+  images?: string[] | undefined;
+  tone: string;
+  blurb: string;
+  stock?: number | undefined;
+  featured?: boolean | undefined;
+  isNew?: boolean | undefined;
+  compareAtPrice?: number | undefined;
+  tags?: string[] | undefined;
+  variants?: Variant[] | undefined;
+};
+export const variantPrice = (p: Product, variant?: Variant) => p.price + (variant?.priceDelta ?? 0);
+export const variantStock = (p: Product, variant?: Variant) => variant ? variant.stock : (p.stock ?? 99);
 
 // All prices are in Ghana Cedis (GHS). Paystack is charged in pesewas (cedis × 100).
 export const products: Product[] = [

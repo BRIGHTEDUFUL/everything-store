@@ -12,7 +12,12 @@ const paymentMethod = v.union(
   v.literal("cod"),
   v.literal("bank")
 );
-const paymentStatus = v.union(v.literal("pending"), v.literal("paid"), v.literal("failed"));
+const paymentStatus = v.union(
+  v.literal("pending"),
+  v.literal("paid"),
+  v.literal("failed"),
+  v.literal("refunded")
+);
 const fulfillmentStatus = v.union(
   v.literal("processing"),
   v.literal("shipped"),
@@ -33,14 +38,19 @@ const lineItem = v.object({
   unitPrice: v.number(),
   qty: v.number(),
   image: v.string(),
+  variantId: v.optional(v.string()),
+  variantLabel: v.optional(v.string()),
 });
 const orderValidator = v.object({
   _id: v.id("orders"),
   _creationTime: v.number(),
   reference: v.string(),
+  customerId: v.optional(v.id("customers")),
   items: v.array(lineItem),
   subtotal: v.number(),
   shipping: v.number(),
+  discount: v.optional(v.number()),
+  tax: v.optional(v.number()),
   total: v.number(),
   currency: v.literal("GHS"),
   amountInSubunits: v.number(),
@@ -61,7 +71,10 @@ async function restock(ctx: MutationCtx, order: Doc<"orders">) {
       .unique();
     if (!p) continue;
     const after = (p.stock ?? 0) + line.qty;
-    await ctx.db.patch(p._id, { stock: after });
+    const variants = line.variantId && p.variants
+      ? p.variants.map((v) => (v.label === line.variantId ? { ...v, stock: v.stock + line.qty } : v))
+      : p.variants;
+    await ctx.db.patch(p._id, { stock: after, variants });
     await ctx.db.insert("movements", {
       productId: p._id,
       name: p.name,
@@ -76,7 +89,7 @@ async function restock(ctx: MutationCtx, order: Doc<"orders">) {
 
 export const create = mutation({
   args: {
-    items: v.array(v.object({ slug: v.string(), qty: v.number() })),
+    items: v.array(v.object({ slug: v.string(), qty: v.number(), variantId: v.optional(v.string()) })),
     paymentMethod,
     customer,
   },
@@ -101,23 +114,43 @@ export const create = mutation({
         .withIndex("by_slug", (q) => q.eq("slug", line.slug))
         .unique();
       if (!p || p.active === false) throw new Error(`Product unavailable: ${line.slug}`);
-      if ((p.stock ?? 0) < line.qty) throw new Error(`Only ${p.stock ?? 0} left of ${p.name}`);
-      subtotal += p.price * line.qty;
-      items.push({ slug: p.slug, name: p.name, unitPrice: p.price, qty: line.qty, image: p.image });
+      const variant = line.variantId ? p.variants?.find((v) => v.label === line.variantId) : undefined;
+      if (line.variantId && !variant) throw new Error(`Option unavailable for ${p.name}`);
+      const available = variant ? variant.stock : (p.stock ?? 0);
+      if (available < line.qty) throw new Error(`Only ${available} left of ${p.name}`);
+      const unitPrice = p.price + (variant?.priceDelta ?? 0);
+      subtotal += unitPrice * line.qty;
+      items.push({
+        slug: p.slug,
+        name: p.name,
+        unitPrice,
+        qty: line.qty,
+        image: p.image,
+        variantId: line.variantId,
+        variantLabel: variant?.label,
+      });
     }
 
     const freeShipping = settings?.freeShipping ?? 500;
     const shippingFee = settings?.shippingFee ?? 50;
     const shipping = subtotal >= freeShipping ? 0 : shippingFee;
-    const total = subtotal + shipping;
+    const tax = settings?.taxRate ? Math.round(subtotal * settings.taxRate * 100) / 100 : 0;
+    const total = subtotal + shipping + tax;
     const amountInSubunits = Math.round(total * 100);
     const reference = `EDY-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
+    const customerId = await ctx.runMutation(internal.customers.upsertFromOrder, {
+      ...args.customer,
+      total,
+    });
+
     await ctx.db.insert("orders", {
       reference,
+      customerId,
       items,
       subtotal,
       shipping,
+      tax,
       total,
       currency: "GHS",
       amountInSubunits,
@@ -135,7 +168,10 @@ export const create = mutation({
         .unique();
       if (!p) continue;
       const after = Math.max(0, (p.stock ?? 0) - line.qty);
-      await ctx.db.patch(p._id, { stock: after });
+      const variants = line.variantId && p.variants
+        ? p.variants.map((v) => (v.label === line.variantId ? { ...v, stock: Math.max(0, v.stock - line.qty) } : v))
+        : p.variants;
+      await ctx.db.patch(p._id, { stock: after, variants });
       await ctx.db.insert("movements", {
         productId: p._id,
         name: p.name,
@@ -177,7 +213,7 @@ export const settle = mutation({
   args: {
     key: v.string(),
     reference: v.string(),
-    paymentStatus: v.optional(v.union(v.literal("paid"), v.literal("failed"))),
+    paymentStatus: v.optional(v.union(v.literal("paid"), v.literal("failed"), v.literal("refunded"))),
     fulfillmentStatus: v.optional(fulfillmentStatus),
   },
   returns: v.null(),

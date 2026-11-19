@@ -276,3 +276,154 @@ describe("orders.markPaid", () => {
     expect(await t.mutation(internal.orders.markPaid, { reference: "nope" })).toBe(false);
   });
 });
+
+describe("orders.create with variants and tax", () => {
+  let t: ReturnType<typeof setup>;
+
+  beforeEach(async () => {
+    t = setup();
+    await seed(t);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("products", {
+        slug: "shirt",
+        name: "Shirt",
+        category: "Apparel",
+        price: 100,
+        image: "shirt.png",
+        blurb: "A shirt",
+        stock: 10,
+        active: true,
+        variants: [
+          { label: "Small", sku: "SH-S", priceDelta: 0, stock: 2 },
+          { label: "Large", sku: "SH-L", priceDelta: 40, stock: 5, attributes: { size: "L" } },
+        ],
+      });
+      const settings = await ctx.db.query("settings").first();
+      if (settings) await ctx.db.patch(settings._id, { taxRate: 0.1 });
+    });
+  });
+
+  async function productFor(slug: string) {
+    return await t.run((ctx) =>
+      ctx.db.query("products").withIndex("by_slug", (q) => q.eq("slug", slug)).unique(),
+    );
+  }
+
+  it("uses base price + priceDelta and snapshots the chosen variant", async () => {
+    const result = await t.mutation(api.orders.create, {
+      items: [{ slug: "shirt", qty: 1, variantId: "Large" }],
+      paymentMethod: "cod",
+      customer,
+    });
+
+    // 140 subtotal + 50 shipping + 10% tax on the subtotal (14) = 204.
+    expect(result.subtotal).toBe(140);
+    expect(result.shipping).toBe(50);
+    expect(result.total).toBe(204);
+    expect(result.amountInSubunits).toBe(20400);
+
+    const order = await orderFor(t, result.reference);
+    expect(order?.items[0]).toMatchObject({
+      slug: "shirt",
+      name: "Shirt",
+      unitPrice: 140,
+      qty: 1,
+      variantId: "Large",
+      variantLabel: "Large",
+    });
+    expect(order?.tax).toBe(14);
+  });
+
+  it("decrements only the selected variant's stock and records a movement", async () => {
+    await t.mutation(api.orders.create, {
+      items: [{ slug: "shirt", qty: 2, variantId: "Large" }],
+      paymentMethod: "cod",
+      customer,
+    });
+
+    const shirt = await productFor("shirt");
+    expect(shirt?.stock).toBe(8);
+    expect(shirt?.variants?.find((v) => v.label === "Large")?.stock).toBe(3);
+    expect(shirt?.variants?.find((v) => v.label === "Small")?.stock).toBe(2);
+
+    const movements = await t.run((ctx) => ctx.db.query("movements").collect());
+    expect(movements).toHaveLength(1);
+    expect(movements[0]).toMatchObject({ change: -2, after: 8, reason: "Order placed" });
+  });
+
+  it("rejects overselling a variant without changing any stock", async () => {
+    await expect(
+      t.mutation(api.orders.create, {
+        items: [{ slug: "shirt", qty: 3, variantId: "Small" }],
+        paymentMethod: "cod",
+        customer,
+      }),
+    ).rejects.toThrow(/Only 2 left/);
+
+    const shirt = await productFor("shirt");
+    expect(shirt?.stock).toBe(10);
+    expect(shirt?.variants?.find((v) => v.label === "Small")?.stock).toBe(2);
+    expect(await t.run((ctx) => ctx.db.query("movements").collect())).toHaveLength(0);
+  });
+
+  it("rejects an unknown variant option", async () => {
+    await expect(
+      t.mutation(api.orders.create, {
+        items: [{ slug: "shirt", qty: 1, variantId: "Medium" }],
+        paymentMethod: "cod",
+        customer,
+      }),
+    ).rejects.toThrow(/Option unavailable/);
+  });
+
+  it("includes tax from settings in the total and the subunit amount", async () => {
+    const result = await t.mutation(api.orders.create, {
+      items: [{ slug: "widget", qty: 2 }],
+      paymentMethod: "cod",
+      customer,
+    });
+
+    expect(result.subtotal).toBe(200);
+    expect(result.shipping).toBe(50);
+    expect(result.total).toBe(270);
+    expect(result.amountInSubunits).toBe(27000);
+    expect((await orderFor(t, result.reference))?.tax).toBe(20);
+  });
+
+  it("rounds a fractional tax rate to the nearest pesewa", async () => {
+    await t.run(async (ctx) => {
+      const settings = await ctx.db.query("settings").first();
+      if (settings) await ctx.db.patch(settings._id, { taxRate: 0.075 });
+    });
+
+    const result = await t.mutation(api.orders.create, {
+      items: [{ slug: "widget", qty: 1 }],
+      paymentMethod: "cod",
+      customer,
+    });
+
+    expect((await orderFor(t, result.reference))?.tax).toBe(7.5);
+    expect(result.total).toBe(157.5);
+    expect(result.amountInSubunits).toBe(15750);
+  });
+
+  it("upserts a customer record and links it to the order", async () => {
+    const result = await t.mutation(api.orders.create, {
+      items: [{ slug: "widget", qty: 2 }],
+      paymentMethod: "cod",
+      customer,
+    });
+
+    const order = await orderFor(t, result.reference);
+    expect(order?.customerId).toBeDefined();
+
+    const linked = order ? await t.run((ctx) => ctx.db.get(order.customerId!)) : null;
+    expect(linked).toMatchObject({
+      email: customer.email,
+      name: customer.name,
+      phone: customer.phone,
+      ordersCount: 1,
+      totalSpent: result.total,
+    });
+  });
+});

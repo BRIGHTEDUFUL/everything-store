@@ -22,6 +22,10 @@ export type Settings = {
   momoAirteltigo?: string;
   bankDetails?: string;
   codNote?: string;
+  logo?: string;
+  announcement?: string;
+  taxRate?: number;
+  maintenanceMode?: boolean;
 };
 export type Lead = {
   _id: string;

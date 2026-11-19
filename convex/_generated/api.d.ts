@@ -10,6 +10,8 @@
 
 import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
+import type * as categories from "../categories.js";
+import type * as customers from "../customers.js";
 import type * as http from "../http.js";
 import type * as leads from "../leads.js";
 import type * as orders from "../orders.js";
@@ -26,6 +28,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   auth: typeof auth;
+  categories: typeof categories;
+  customers: typeof customers;
   http: typeof http;
   leads: typeof leads;
   orders: typeof orders;

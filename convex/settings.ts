@@ -18,6 +18,10 @@ export const update = mutation({
     momoAirteltigo: v.optional(v.string()),
     bankDetails: v.optional(v.string()),
     codNote: v.optional(v.string()),
+    logo: v.optional(v.string()),
+    announcement: v.optional(v.string()),
+    taxRate: v.optional(v.number()),
+    maintenanceMode: v.optional(v.boolean()),
   },
   handler: async (ctx, { key, ...s }) => {
     assertOwner(key);

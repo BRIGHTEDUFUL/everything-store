@@ -1,13 +1,15 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import type { Product } from "./products";
+import type { Product, Variant } from "./products";
+import { variantPrice, variantStock } from "./products";
 import { useProducts } from "./products-store";
 
-type Line = { id: string; qty: number };
+type Line = { id: string; qty: number; variantId?: string | undefined; variantLabel?: string | undefined };
+type FullLine = Line & { product: Product; unitPrice: number };
 type Ctx = {
-  lines: (Line & { product: Product })[];
-  add: (id: string, qty?: number) => void;
-  setQty: (id: string, q: number) => void;
+  lines: FullLine[];
+  add: (id: string, qty?: number, variant?: Variant) => void;
+  setQty: (id: string, q: number, variantId?: string) => void;
   clear: () => void;
   count: number;
   total: number;
@@ -23,35 +25,52 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => { const s = localStorage.getItem("cart"); if (s) setLines(JSON.parse(s)); }, []);
   useEffect(() => { localStorage.setItem("cart", JSON.stringify(lines)); }, [lines]);
 
-  const capFor = (id: string) => products.find((p) => p.id === id)?.stock ?? Infinity;
+  const keyOf = (id: string, variantId?: string) => variantId ? `${id}::${variantId}` : id;
 
-  const add = (id: string, qty = 1) => {
+  const capFor = (id: string, variantId?: string) => {
+    const p = products.find((x) => x.id === id);
+    const variant = variantId ? p?.variants?.find((v) => v.label === variantId) : undefined;
+    return variantStock(p ?? ({ price: 0 } as Product), variant);
+  };
+
+  const add = (id: string, qty = 1, variant?: Variant) => {
     const product = products.find((p) => p.id === id);
-    const next = (lines.find((x) => x.id === id)?.qty ?? 0) + qty;
-    if (next > capFor(id)) {
-      toast.error(`Only ${product?.stock ?? 0} left of ${product?.name ?? "this item"}`);
+    const variantId = variant?.label;
+    const current = lines.find((x) => keyOf(x.id, x.variantId) === keyOf(id, variantId))?.qty ?? 0;
+    const next = current + qty;
+    if (next > capFor(id, variantId)) {
+      toast.error(`Only ${capFor(id, variantId)} left of ${product?.name ?? "this item"}`);
       return;
     }
     setLines((l) => {
-      const existing = l.find((x) => x.id === id);
+      const existing = l.find((x) => keyOf(x.id, x.variantId) === keyOf(id, variantId));
       return existing
-        ? l.map((x) => (x.id === id ? { ...x, qty: x.qty + qty } : x))
-        : [...l, { id, qty }];
+        ? l.map((x) => (x === existing ? { ...x, qty: x.qty + qty } : x))
+        : [...l, { id, qty, variantId, variantLabel: variant?.label }];
     });
-    if (product) toast.success(`${product.name} added to your bag`);
+    if (product) toast.success(`${product.name}${variant ? ` · ${variant.label}` : ""} added to your bag`);
     setOpen(true);
   };
-  const setQty = (id: string, q: number) =>
+
+  const setQty = (id: string, q: number, variantId?: string) =>
     setLines((l) =>
-      q <= 0
-        ? l.filter((x) => x.id !== id)
-        : l.map((x) => (x.id === id ? { ...x, qty: Math.min(q, capFor(id)) } : x))
+      l.flatMap((x) => {
+        if (keyOf(x.id, x.variantId) !== keyOf(id, variantId)) return [x];
+        if (q <= 0) return [];
+        return [{ ...x, qty: Math.min(q, capFor(id, variantId)) }];
+      })
     );
+
   const clear = () => setLines([]);
 
-  const full = lines.map((l) => ({ ...l, product: products.find((p) => p.id === l.id)! })).filter((l) => l.product);
+  const full: FullLine[] = lines.flatMap((l) => {
+    const product = products.find((p) => p.id === l.id);
+    if (!product) return [];
+    const variant = l.variantId ? product.variants?.find((v) => v.label === l.variantId) : undefined;
+    return [{ ...l, product, unitPrice: variantPrice(product, variant) }];
+  });
   const count = full.reduce((a, l) => a + l.qty, 0);
-  const total = full.reduce((a, l) => a + l.qty * l.product.price, 0);
+  const total = full.reduce((a, l) => a + l.qty * l.unitPrice, 0);
   return (
     <CartCtx.Provider value={{ lines: full, add, setQty, clear, count, total, open, setOpen }}>
       {children}

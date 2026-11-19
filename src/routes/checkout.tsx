@@ -42,7 +42,8 @@ function Checkout() {
   }, []);
 
   const shipping = !lines.length || total >= (settings?.freeShipping ?? 500) ? 0 : (settings?.shippingFee ?? 50);
-  const grand = total + shipping;
+  const tax = settings?.taxRate ? Math.round(total * settings.taxRate * 100) / 100 : 0;
+  const grand = total + shipping + tax;
   const closed = settings?.open === false;
 
   async function submit(e: FormEvent) {
@@ -52,7 +53,7 @@ function Checkout() {
     setError("");
     try {
       const result = await m("orders:create", {
-        items: lines.map((l) => ({ slug: l.id, qty: l.qty })),
+        items: lines.map((l) => ({ slug: l.id, qty: l.qty, variantId: l.variantId })),
         paymentMethod: method,
         customer: form,
       });
@@ -146,9 +147,10 @@ function Checkout() {
                   <img src={l.product.image} alt="" className="h-16 w-14 rounded-lg object-cover" />
                   <div className="flex-1 text-sm">
                     <p className="font-medium">{l.product.name}</p>
-                    <p className="text-muted-foreground">Qty {l.qty} × {money(l.product.price)}</p>
+                    {l.variantLabel && <p className="text-xs text-muted-foreground">{l.variantLabel}</p>}
+                    <p className="text-muted-foreground">Qty {l.qty} × {money(l.unitPrice)}</p>
                   </div>
-                  <p className="text-sm">{money(l.qty * l.product.price)}</p>
+                  <p className="text-sm">{money(l.qty * l.unitPrice)}</p>
                 </div>
               ))}
               {!lines.length && <p className="text-sm text-muted-foreground">Nothing in your bag yet.</p>}
@@ -156,6 +158,7 @@ function Checkout() {
             <div className="mt-6 space-y-2 border-t border-border pt-6 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{money(total)}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span>{shipping === 0 ? "Free" : money(shipping)}</span></div>
+              {tax > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span>{money(tax)}</span></div>}
               <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold"><span>Total</span><span>{money(grand)}</span></div>
             </div>
             {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
