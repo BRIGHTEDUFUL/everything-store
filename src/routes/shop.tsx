@@ -11,6 +11,9 @@ import { useCart } from "@/lib/cart";
 export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
+      { property: "og:description", content: "Browse every category at Everyday — tech, home, fashion, beauty and more." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Shop everything — Everyday" },
       { name: "description", content: "Browse every category at Everyday — tech, home, fashion, beauty and more." },
       { property: "og:title", content: "Shop everything — Everyday" },

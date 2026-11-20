@@ -29,3 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 - Products come from Convex (`convex/products.ts`, `list` query) merged over the starter catalog in `src/lib/products.ts`; the site falls back to the starter list if Convex is unreachable, so the shop never goes blank.
+
+- Starter product photos use CDN asset pointers in the catalog so cards, categories, product pages and the bag share the same regenerated images.
+- Homepage category browsing lives in a dedicated CategorySection using the category store, keeping presentation changes independent of catalog logic.

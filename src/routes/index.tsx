@@ -3,9 +3,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Truck, RotateCcw, ShieldCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
+import { CategorySection } from "@/components/CategorySection";
 
 import { useProducts } from "@/lib/products-store";
-import { useCategories } from "@/lib/categories-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -21,7 +21,6 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const products = useProducts();
-  const shopCategories = useCategories();
   const fresh = products.filter((p) => p.isNew).slice(0, 4);
   return (
     <Shell>
@@ -45,20 +44,7 @@ function Index() {
         </div>
       </div>
 
-      <section className="mx-auto max-w-7xl px-5 pt-20">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-display text-5xl md:text-6xl">Find your <em className="text-accent">thing.</em></h2>
-          <Link to="/shop" className="text-sm underline underline-offset-4 hover:text-accent">Browse everything →</Link>
-        </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {shopCategories.slice(0, 6).map((c) => (
-            <Link key={c._id} to="/category/$slug" params={{ slug: c.slug }} className={`group relative aspect-square overflow-hidden rounded-3xl ${c.tone ?? "bg-tone-sand"} p-4 transition hover:shadow-soft`}>
-              {c.image && <img src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-110 group-hover:opacity-100" />}
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/60 to-transparent p-4 pt-10 text-sm font-medium text-background">{c.name}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <CategorySection />
 
       <section id="shop" className="mx-auto max-w-7xl px-5 pt-24">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">

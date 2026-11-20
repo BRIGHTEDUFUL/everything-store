@@ -7,7 +7,15 @@ import { methodLabel, paymentDetails } from "@/lib/payment-info";
 
 export const Route = createFileRoute("/order/$id")({
   head: () => ({
-    meta: [{ title: "Your order — Everyday" }, { name: "robots", content: "noindex" }],
+    meta: [
+      { name: "description", content: "View your Everyday order confirmation, payment details and delivery status." },
+      { property: "og:title", content: "Your order — Everyday" },
+      { property: "og:description", content: "View your Everyday order confirmation, payment details and delivery status." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { title: "Your order — Everyday" },
+      { name: "robots", content: "noindex" },
+    ],
   }),
   component: OrderPage,
 });

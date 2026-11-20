@@ -7,6 +7,9 @@ import { api, m } from "@/lib/admin-api";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
+      { property: "og:description", content: "Questions about an order, a product or payments? Get in touch with Everyday." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Contact — Everyday" },
       {
         name: "description",

@@ -9,7 +9,15 @@ import { paymentDetails } from "@/lib/payment-info";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
-    meta: [{ title: "Checkout — Everyday" }, { name: "robots", content: "noindex" }],
+    meta: [
+      { name: "description", content: "Complete your Everyday order and choose your payment and delivery details." },
+      { property: "og:title", content: "Checkout — Everyday" },
+      { property: "og:description", content: "Complete your Everyday order and choose your payment and delivery details." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { title: "Checkout — Everyday" },
+      { name: "robots", content: "noindex" },
+    ],
   }),
   component: Checkout,
 });

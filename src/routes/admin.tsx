@@ -53,6 +53,8 @@ import { btnCls, btnAltCls, inputCls, Spinner } from "@/components/admin/ui";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Owner area · Everyday" },
       { name: "description", content: "Manage products, stock and store settings." },
       { property: "og:title", content: "Owner area · Everyday" },

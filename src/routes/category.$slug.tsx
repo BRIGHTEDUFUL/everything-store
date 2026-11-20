@@ -9,6 +9,10 @@ import { useCategories, type Category } from "@/lib/categories-store";
 export const Route = createFileRoute("/category/$slug")({
   head: ({ params }) => ({
     meta: [
+      { property: "og:title", content: `${params.slug.replace(/-/g, " ")} — Everyday` },
+      { property: "og:description", content: `Shop ${params.slug.replace(/-/g, " ")} at Everyday.` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: `${params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} — Everyday` },
       { name: "description", content: `Shop ${params.slug.replace(/-/g, " ")} at Everyday.` },
     ],
