@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ImagePlus } from "lucide-react";
-import { m, q, uploadPhoto } from "@/lib/admin-api";
+import { api, m, q, uploadPhoto, type ArgsOf } from "@/lib/admin-api";
 import type { Run, SettingsFull } from "./types";
 import { clean, defaultSettings, errMsg } from "./types";
 import {
@@ -21,7 +21,7 @@ export default function Settings({ k, run }: { k: string; run: Run }) {
 
   useEffect(() => {
     let live = true;
-    q("settings:get", {})
+    q(api.settings.get, {})
       .then((r: SettingsFull | null) => {
         if (live && r) setS((prev) => ({ ...prev, ...r }));
       })
@@ -55,10 +55,10 @@ export default function Settings({ k, run }: { k: string; run: Run }) {
         onSubmit={(e) => {
           e.preventDefault();
           void run(async () => {
-            await m("settings:update", {
+            await m(api.settings.update, {
               key: k,
               ...clean(s as unknown as Record<string, unknown>),
-            });
+            } as ArgsOf<typeof api.settings.update>);
           }, "Settings saved");
         }}
         className="max-w-3xl space-y-5"

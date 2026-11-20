@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, Package, Search } from "lucide-react";
-import { m } from "@/lib/admin-api";
+import { api, m, type ArgsOf } from "@/lib/admin-api";
 import { methodLabel } from "@/lib/payment-info";
 import { money } from "@/lib/products";
 import type { AdminData, FulfillmentStatus, OrderFull, PaymentStatus, Run } from "./types";
@@ -45,7 +45,16 @@ export default function Orders({ data, k, run }: { data: AdminData; k: string; r
       fulfillmentStatus?: FulfillmentStatus;
     },
     done: string,
-  ) => run(() => m("orders:settle", { key: k, reference: o.reference, ...patch }), done);
+  ) =>
+    run(
+      () =>
+        m(api.orders.settle, {
+          key: k,
+          reference: o.reference,
+          ...patch,
+        } as ArgsOf<typeof api.orders.settle>),
+      done,
+    );
 
   function actions(o: OrderFull, compact = false) {
     const buttons: { label: string; primary?: boolean; run: () => void }[] = [];

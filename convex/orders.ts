@@ -1,8 +1,10 @@
 import { v } from "convex/values";
+import { paginationOptsValidator } from "convex/server";
 import { mutation, query, internalMutation, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { assertOwner } from "./auth";
+import { log } from "./audit";
 
 const paymentMethod = v.union(
   v.literal("paystack"),
@@ -10,19 +12,19 @@ const paymentMethod = v.union(
   v.literal("telecel-cash"),
   v.literal("airteltigo-money"),
   v.literal("cod"),
-  v.literal("bank")
+  v.literal("bank"),
 );
 const paymentStatus = v.union(
   v.literal("pending"),
   v.literal("paid"),
   v.literal("failed"),
-  v.literal("refunded")
+  v.literal("refunded"),
 );
 const fulfillmentStatus = v.union(
   v.literal("processing"),
   v.literal("shipped"),
   v.literal("delivered"),
-  v.literal("cancelled")
+  v.literal("cancelled"),
 );
 const customer = v.object({
   email: v.string(),
@@ -71,9 +73,12 @@ async function restock(ctx: MutationCtx, order: Doc<"orders">) {
       .unique();
     if (!p) continue;
     const after = (p.stock ?? 0) + line.qty;
-    const variants = line.variantId && p.variants
-      ? p.variants.map((v) => (v.label === line.variantId ? { ...v, stock: v.stock + line.qty } : v))
-      : p.variants;
+    const variants =
+      line.variantId && p.variants
+        ? p.variants.map((v) =>
+            v.label === line.variantId ? { ...v, stock: v.stock + line.qty } : v,
+          )
+        : p.variants;
     await ctx.db.patch(p._id, { stock: after, variants });
     await ctx.db.insert("movements", {
       productId: p._id,
@@ -89,7 +94,9 @@ async function restock(ctx: MutationCtx, order: Doc<"orders">) {
 
 export const create = mutation({
   args: {
-    items: v.array(v.object({ slug: v.string(), qty: v.number(), variantId: v.optional(v.string()) })),
+    items: v.array(
+      v.object({ slug: v.string(), qty: v.number(), variantId: v.optional(v.string()) }),
+    ),
     paymentMethod,
     customer,
   },
@@ -114,7 +121,9 @@ export const create = mutation({
         .withIndex("by_slug", (q) => q.eq("slug", line.slug))
         .unique();
       if (!p || p.active === false) throw new Error(`Product unavailable: ${line.slug}`);
-      const variant = line.variantId ? p.variants?.find((v) => v.label === line.variantId) : undefined;
+      const variant = line.variantId
+        ? p.variants?.find((v) => v.label === line.variantId)
+        : undefined;
       if (line.variantId && !variant) throw new Error(`Option unavailable for ${p.name}`);
       const available = variant ? variant.stock : (p.stock ?? 0);
       if (available < line.qty) throw new Error(`Only ${available} left of ${p.name}`);
@@ -126,8 +135,8 @@ export const create = mutation({
         unitPrice,
         qty: line.qty,
         image: p.image,
-        variantId: line.variantId,
-        variantLabel: variant?.label,
+        ...(line.variantId ? { variantId: line.variantId } : {}),
+        ...(variant?.label ? { variantLabel: variant.label } : {}),
       });
     }
 
@@ -168,9 +177,12 @@ export const create = mutation({
         .unique();
       if (!p) continue;
       const after = Math.max(0, (p.stock ?? 0) - line.qty);
-      const variants = line.variantId && p.variants
-        ? p.variants.map((v) => (v.label === line.variantId ? { ...v, stock: Math.max(0, v.stock - line.qty) } : v))
-        : p.variants;
+      const variants =
+        line.variantId && p.variants
+          ? p.variants.map((v) =>
+              v.label === line.variantId ? { ...v, stock: Math.max(0, v.stock - line.qty) } : v,
+            )
+          : p.variants;
       await ctx.db.patch(p._id, { stock: after, variants });
       await ctx.db.insert("movements", {
         productId: p._id,
@@ -204,8 +216,30 @@ export const adminList = query({
   args: { key: v.string() },
   returns: v.array(orderValidator),
   handler: async (ctx, { key }) => {
-    assertOwner(key);
+    await assertOwner(key);
     return await ctx.db.query("orders").withIndex("by_createdAt").order("desc").take(200);
+  },
+});
+
+export const adminListPaged = query({
+  args: {
+    key: v.string(),
+    paginationOpts: paginationOptsValidator,
+    search: v.optional(v.string()),
+    paymentStatus: v.optional(v.string()),
+    fulfillmentStatus: v.optional(v.string()),
+  },
+  handler: async (ctx, { key, paginationOpts, search, paymentStatus, fulfillmentStatus }) => {
+    await assertOwner(key);
+    const result = await ctx.db.query("orders").withIndex("by_createdAt").order("desc").paginate(paginationOpts);
+    const needle = (search ?? "").trim().toLowerCase();
+    const filtered = result.page.filter((o) => {
+      if (needle && !`${o.reference} ${o.customer.name} ${o.customer.email}`.toLowerCase().includes(needle)) return false;
+      if (paymentStatus && o.paymentStatus !== paymentStatus) return false;
+      if (fulfillmentStatus && o.fulfillmentStatus !== fulfillmentStatus) return false;
+      return true;
+    });
+    return { ...result, page: filtered };
   },
 });
 
@@ -213,12 +247,14 @@ export const settle = mutation({
   args: {
     key: v.string(),
     reference: v.string(),
-    paymentStatus: v.optional(v.union(v.literal("paid"), v.literal("failed"), v.literal("refunded"))),
+    paymentStatus: v.optional(
+      v.union(v.literal("paid"), v.literal("failed"), v.literal("refunded")),
+    ),
     fulfillmentStatus: v.optional(fulfillmentStatus),
   },
   returns: v.null(),
   handler: async (ctx, { key, reference, paymentStatus: ps, fulfillmentStatus: fs }) => {
-    assertOwner(key);
+    await assertOwner(key);
     const order = await ctx.db
       .query("orders")
       .withIndex("by_reference", (q) => q.eq("reference", reference))
@@ -234,6 +270,12 @@ export const settle = mutation({
     if (fs === "cancelled" && order.paymentStatus !== "paid" && !order.restocked) {
       await restock(ctx, order);
     }
+    await log(ctx, {
+      action: "order.settle",
+      targetType: "order",
+      targetId: order.reference,
+      summary: `Settled ${order.reference}: payment=${ps ?? "-"}, fulfillment=${fs ?? "-"}`,
+    });
     return null;
   },
 });

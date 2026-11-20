@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Search, Warehouse } from "lucide-react";
-import { m } from "@/lib/admin-api";
+import { api, m } from "@/lib/admin-api";
 import { money } from "@/lib/products";
 import type { AdminData, AdminProductFull, Run } from "./types";
 import { dateTimeLabel, isLow } from "./types";
@@ -24,9 +24,9 @@ export default function Inventory({ data, k, run }: { data: AdminData; k: string
   const adjust = (p: AdminProductFull, change: number) =>
     run(
       () =>
-        m("products:adjust", {
+        m(api.products.adjust, {
           key: k,
-          id: p._id,
+          id: p._id as any,
           change,
           reason: change < 0 ? "Manual reduction" : "Manual restock",
         }),

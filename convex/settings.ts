@@ -1,6 +1,7 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { assertOwner } from "./auth";
+import { log } from "./audit";
 
 export const get = query({ args: {}, handler: async (ctx) => ctx.db.query("settings").first() });
 
@@ -22,10 +23,17 @@ export const update = mutation({
     announcement: v.optional(v.string()),
     taxRate: v.optional(v.number()),
     maintenanceMode: v.optional(v.boolean()),
+    alertEmail: v.optional(v.string()),
   },
   handler: async (ctx, { key, ...s }) => {
-    assertOwner(key);
+    await assertOwner(key);
     const cur = await ctx.db.query("settings").first();
-    if (cur) await ctx.db.patch(cur._id, s); else await ctx.db.insert("settings", s);
+    if (cur) await ctx.db.patch(cur._id, s);
+    else await ctx.db.insert("settings", s);
+    await log(ctx, {
+      action: "settings.update",
+      targetType: "settings",
+      summary: "Updated store settings",
+    });
   },
 });

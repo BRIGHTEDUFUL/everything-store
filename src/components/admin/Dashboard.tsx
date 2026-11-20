@@ -24,12 +24,14 @@ import { Badge, btnAltCls, cardCls, Empty, fulfillmentTone, paymentTone, Panel, 
 
 export type Tab =
   | "dashboard"
+  | "analytics"
   | "products"
   | "categories"
   | "orders"
   | "customers"
   | "inventory"
   | "inbox"
+  | "activity"
   | "settings";
 
 export default function Dashboard({

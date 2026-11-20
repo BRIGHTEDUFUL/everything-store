@@ -6,6 +6,8 @@
  * written as `?: T | undefined` so spreading/updating state stays compatible
  * with `exactOptionalPropertyTypes`.
  */
+import type { AuditEvent, PurchaseOrder, Supplier } from "@/lib/admin-api";
+import type { Tone } from "./ui";
 
 export type Variant = {
   label: string;
@@ -30,6 +32,7 @@ export type AdminProductFull = {
   sku?: string | undefined;
   cost?: number | undefined;
   lowStock?: number | undefined;
+  reorderPoint?: number | undefined;
   active: boolean;
   featured?: boolean | undefined;
   isNew?: boolean | undefined;
@@ -156,6 +159,9 @@ export type AdminData = {
   leads: LeadFull[];
   categories: CategoryFull[];
   customers: CustomerFull[];
+  suppliers: Supplier[];
+  purchaseOrders: PurchaseOrder[];
+  audit: AuditEvent[];
 };
 
 export const emptyData: AdminData = {
@@ -165,6 +171,9 @@ export const emptyData: AdminData = {
   leads: [],
   categories: [],
   customers: [],
+  suppliers: [],
+  purchaseOrders: [],
+  audit: [],
 };
 
 export const defaultSettings: SettingsFull = {
@@ -243,6 +252,44 @@ export function normalizeProduct(p: Record<string, unknown>): AdminProductFull {
 }
 
 export const isLow = (p: AdminProductFull): boolean => p.stock <= (p.lowStock ?? 5);
+
+/**
+ * Low-stock check honouring the newer per-product `reorderPoint` first, then
+ * the legacy `lowStock` threshold, then a caller-supplied default.
+ */
+export function isLowStock(p: AdminProductFull, defaultThreshold = 5): boolean {
+  const threshold = p.reorderPoint ?? p.lowStock ?? defaultThreshold;
+  return p.stock <= threshold;
+}
+
+/** Human label for a purchase order status. */
+export function poStatusLabel(status: PurchaseOrder["status"] | string): string {
+  switch (status) {
+    case "draft":
+      return "Draft";
+    case "ordered":
+      return "Ordered";
+    case "partially_received":
+      return "Partially received";
+    case "received":
+      return "Received";
+    case "cancelled":
+      return "Cancelled";
+    default:
+      return status;
+  }
+}
+
+/** Badge tone for an audit log action verb. */
+export function auditTone(action: string): Tone {
+  const a = action.toLowerCase();
+  if (/(delete|remove|cancel|archive|deactivate|fail)/.test(a)) return "danger";
+  if (/(create|add|new|receive|activate|login|sign)/.test(a)) return "success";
+  if (/(update|edit|change|save|set|mark|ship|fulfil|restock)/.test(a)) return "info";
+  if (/(verify|export|import|upload|publish)/.test(a)) return "accent";
+  if (/(warn|retry|error)/.test(a)) return "warn";
+  return "neutral";
+}
 
 export const dateLabel = (t: number): string =>
   new Date(t).toLocaleDateString("en-GH", { day: "numeric", month: "short", year: "numeric" });

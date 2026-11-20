@@ -36,7 +36,7 @@ export default function CategoryEditor({
     setErr("");
     if (!name.trim()) return setErr("Please give the category a name.");
     const payload = clean({
-      ...(category ? { id: category._id } : {}),
+      ...(category ? { id: category._id as any } : {}),
       name: name.trim(),
       slug: slug.trim() || slugify(name),
       description: description.trim() || undefined,

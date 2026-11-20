@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { m } from "@/lib/admin-api";
+import { api, m, type ArgsOf } from "@/lib/admin-api";
 import type { AdminData, CategoryFull } from "./types";
 import type { Run } from "./types";
 import { Badge, btnCls, cardCls, Empty, iconBtnCls, Panel } from "./ui";
@@ -32,13 +32,16 @@ export default function Categories({ data, k, run }: { data: AdminData; k: strin
       ? `\n\n${c.productCount} product${c.productCount === 1 ? "" : "s"} use this category. They will stay in the catalogue but lose their category link.`
       : "";
     if (window.confirm(`Delete "${c.name}"?${extra}`)) {
-      void run(() => m("categories:remove", { key: k, id: c._id }), "Category deleted");
+      void run(() => m(api.categories.remove, { key: k, id: c._id as any }), "Category deleted");
     }
   }
 
   const save = (payload: Record<string, unknown>) =>
     run(async () => {
-      await m("categories:save", { key: k, ...payload });
+      await m(api.categories.save, {
+        key: k,
+        ...payload,
+      } as ArgsOf<typeof api.categories.save>);
     }, "Category saved");
 
   return (

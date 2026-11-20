@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import {
+  BarChart3,
   Bell,
   Boxes,
   CircleUserRound,
   ClipboardList,
+  History,
   LayoutDashboard,
   LogOut,
   Package,
@@ -15,8 +17,17 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { q } from "@/lib/admin-api";
 import {
+  api,
+  q,
+  m,
+  type AuditEvent,
+  type PurchaseOrder,
+  type Supplier,
+} from "@/lib/admin-api";
+import {
+  ActivityLog,
+  Analytics,
   Categories,
   Customers,
   Dashboard,
@@ -54,12 +65,14 @@ export const Route = createFileRoute("/admin")({
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "analytics", label: "Analytics", icon: BarChart3 },
   { id: "products", label: "Products", icon: Package },
   { id: "categories", label: "Categories", icon: Tags },
   { id: "orders", label: "Orders", icon: ClipboardList },
   { id: "customers", label: "Customers", icon: CircleUserRound },
   { id: "inventory", label: "Inventory", icon: Warehouse },
   { id: "inbox", label: "Inbox", icon: Bell },
+  { id: "activity", label: "Activity", icon: History },
   { id: "settings", label: "Settings", icon: SettingsIcon },
 ];
 
@@ -68,28 +81,49 @@ function Admin() {
   const [ok, setOk] = useState(false);
   const [err, setErr] = useState("");
   const [checking, setChecking] = useState(false);
+  // Session token passed as the `key` argument on every admin call below.
+  const [token, setToken] = useState("");
 
   useEffect(() => {
-    const stored = sessionStorage.getItem("ownerKey");
+    const stored = sessionStorage.getItem("adminToken");
     if (stored) {
-      setKey(stored);
       setChecking(true);
       void verify(stored);
     }
   }, []);
 
-  async function verify(k: string) {
+  async function verify(t: string) {
     try {
-      const valid = await q("admin:verify", { key: k });
+      const valid = await q(api.admin.verify, { key: t });
       if (valid) {
-        sessionStorage.setItem("ownerKey", k);
+        sessionStorage.setItem("adminToken", t);
+        setToken(t);
+        setKey("");
         setOk(true);
         setErr("");
       } else {
+        sessionStorage.removeItem("adminToken");
         setErr("Wrong owner key");
       }
     } catch {
       setErr("Can't reach Convex. Have you run npx convex deploy?");
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  async function loginWithKey(k: string) {
+    setChecking(true);
+    try {
+      const t = await m(api.admin.login, { key: k });
+      sessionStorage.setItem("adminToken", t);
+      setToken(t);
+      setKey("");
+      setOk(true);
+      setErr("");
+    } catch {
+      sessionStorage.removeItem("adminToken");
+      setErr("Wrong owner key");
     } finally {
       setChecking(false);
     }
@@ -102,8 +136,7 @@ function Admin() {
           onSubmit={(e) => {
             e.preventDefault();
             if (key.trim()) {
-              setChecking(true);
-              void verify(key.trim());
+              void loginWithKey(key.trim());
             }
           }}
           className="w-full max-w-sm space-y-5 rounded-3xl bg-card p-8 shadow-xl"
@@ -143,11 +176,12 @@ function Admin() {
 
   return (
     <AdminConsole
-      k={key}
+      k={token}
       logout={() => {
-        sessionStorage.removeItem("ownerKey");
+        sessionStorage.removeItem("adminToken");
         setOk(false);
         setKey("");
+        setToken("");
         setErr("");
       }}
     />
@@ -162,12 +196,15 @@ function AdminConsole({ k, logout }: { k: string; logout: () => void }) {
 
   const load = useCallback(async () => {
     const results = await Promise.allSettled([
-      q("products:adminList", { key: k }) as Promise<Record<string, unknown>[]>,
-      q("products:movements", { key: k }) as Promise<MovementFull[]>,
-      q("orders:adminList", { key: k }) as Promise<OrderFull[]>,
-      q("leads:adminList", { key: k }) as Promise<LeadFull[]>,
-      q("categories:adminList", { key: k }) as Promise<CategoryFull[]>,
-      q("customers:adminList", { key: k }) as Promise<CustomerFull[]>,
+      q(api.products.adminList, { key: k }) as Promise<Record<string, unknown>[]>,
+      q(api.products.movements, { key: k }) as Promise<MovementFull[]>,
+      q(api.orders.adminList, { key: k }) as Promise<OrderFull[]>,
+      q(api.leads.adminList, { key: k }) as Promise<LeadFull[]>,
+      q(api.categories.adminList, { key: k }) as Promise<CategoryFull[]>,
+      q(api.customers.adminList, { key: k }) as Promise<CustomerFull[]>,
+      q(api.suppliers.adminList, { key: k }) as Promise<Supplier[]>,
+      q(api.purchaseOrders.adminList, { key: k }) as Promise<PurchaseOrder[]>,
+      q(api.audit.adminList, { key: k }) as Promise<AuditEvent[]>,
     ]);
     const value = <T,>(index: number, fallback: T): T => {
       const result = results[index];
@@ -180,6 +217,9 @@ function AdminConsole({ k, logout }: { k: string; logout: () => void }) {
       leads: value(3, [] as LeadFull[]).map((l) => ({ ...l, read: Boolean(l.read) })),
       categories: value(4, [] as CategoryFull[]),
       customers: value(5, [] as CustomerFull[]),
+      suppliers: value(6, [] as Supplier[]),
+      purchaseOrders: value(7, [] as PurchaseOrder[]),
+      audit: value(8, [] as AuditEvent[]),
     });
     setLoading(false);
     if (results.some((r) => r.status === "rejected")) {
@@ -271,12 +311,14 @@ function AdminConsole({ k, logout }: { k: string; logout: () => void }) {
         ) : (
           <>
             {tab === "dashboard" && <Dashboard data={data} onNavigate={setTab} />}
+            {tab === "analytics" && <Analytics k={k} />}
             {tab === "products" && <Products data={data} k={k} run={run} />}
             {tab === "categories" && <Categories data={data} k={k} run={run} />}
             {tab === "orders" && <Orders data={data} k={k} run={run} />}
             {tab === "customers" && <Customers data={data} k={k} run={run} />}
             {tab === "inventory" && <Inventory data={data} k={k} run={run} />}
             {tab === "inbox" && <Inbox data={data} k={k} run={run} />}
+            {tab === "activity" && <ActivityLog k={k} audit={data.audit} />}
             {tab === "settings" && <Settings k={k} run={run} />}
           </>
         )}

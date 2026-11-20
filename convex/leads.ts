@@ -58,7 +58,7 @@ export const markRead = mutation({
   args: { key: v.string(), id: v.id("leads"), read: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { key, id, read }) => {
-    assertOwner(key);
+    await assertOwner(key);
     await ctx.db.patch(id, { read });
     return null;
   },
@@ -68,7 +68,7 @@ export const adminList = query({
   args: { key: v.string() },
   returns: v.array(leadValidator),
   handler: async (ctx, { key }) => {
-    assertOwner(key);
+    await assertOwner(key);
     return await ctx.db.query("leads").withIndex("by_createdAt").order("desc").take(200);
   },
 });

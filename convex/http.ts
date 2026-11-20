@@ -18,7 +18,7 @@ http.route({
   handler: httpAction(async (ctx, request) => {
     const raw = await request.text();
     const signature = request.headers.get("x-paystack-signature") ?? "";
-    const secret = process.env.PAYSTACK_SECRET_KEY;
+    const secret = process.env["PAYSTACK_SECRET_KEY"];
     if (!secret) return new Response("PAYSTACK_SECRET_KEY not configured", { status: 500 });
 
     const encoder = new TextEncoder();

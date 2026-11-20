@@ -96,7 +96,7 @@ export function Stat({
 
 /* ---------- badges ---------- */
 
-type Tone = "neutral" | "success" | "warn" | "danger" | "info" | "accent";
+export type Tone = "neutral" | "success" | "warn" | "danger" | "info" | "accent";
 const toneMap: Record<Tone, string> = {
   neutral: "bg-muted text-muted-foreground",
   success: "bg-emerald-100 text-emerald-800",

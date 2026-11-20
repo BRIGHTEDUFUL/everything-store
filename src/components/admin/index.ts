@@ -6,4 +6,6 @@ export { default as Orders } from "./Orders";
 export { default as Customers } from "./Customers";
 export { default as Inventory } from "./Inventory";
 export { default as Inbox } from "./Inbox";
+export { default as Analytics } from "./Analytics";
+export { default as ActivityLog } from "./ActivityLog";
 export { default as Settings } from "./Settings";

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Copy, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { m } from "@/lib/admin-api";
+import { api, m, type ArgsOf } from "@/lib/admin-api";
 import { money } from "@/lib/products";
 import type { AdminData, AdminProductFull } from "./types";
 import { blankProduct, dateLabel, isLow, type Run } from "./types";
@@ -87,7 +87,7 @@ export default function Products({ data, k, run }: { data: AdminData; k: string;
     )
       return;
     const ok = await run(
-      () => m("products:bulk", { key: k, ids: selected, action }),
+      () => m(api.products.bulk, { key: k, ids: selected as any, action }),
       `${selected.length} product${selected.length === 1 ? "" : "s"} updated`,
     );
     if (ok) setSelected([]);
@@ -96,9 +96,9 @@ export default function Products({ data, k, run }: { data: AdminData; k: string;
   const adjust = (p: AdminProductFull, change: number) =>
     run(
       () =>
-        m("products:adjust", {
+        m(api.products.adjust, {
           key: k,
-          id: p._id,
+          id: p._id as any,
           change,
           reason: change < 0 ? "Manual reduction" : "Manual restock",
         }),
@@ -107,7 +107,10 @@ export default function Products({ data, k, run }: { data: AdminData; k: string;
 
   const save = (payload: Record<string, unknown>) =>
     run(async () => {
-      await m("products:save", { key: k, ...payload });
+      await m(api.products.save, {
+        key: k,
+        ...payload,
+      } as ArgsOf<typeof api.products.save>);
     }, "Product saved");
 
   return (
@@ -315,7 +318,7 @@ export default function Products({ data, k, run }: { data: AdminData; k: string;
                         <button
                           onClick={() =>
                             void run(
-                              () => m("products:duplicate", { key: k, id: p._id }),
+                              () => m(api.products.duplicate, { key: k, id: p._id as any }),
                               "Product duplicated",
                             )
                           }
@@ -329,7 +332,7 @@ export default function Products({ data, k, run }: { data: AdminData; k: string;
                           onClick={() => {
                             if (window.confirm(`Delete ${p.name}?`))
                               void run(
-                                () => m("products:remove", { key: k, id: p._id }),
+                                () => m(api.products.remove, { key: k, id: p._id as any }),
                                 "Product deleted",
                               );
                           }}

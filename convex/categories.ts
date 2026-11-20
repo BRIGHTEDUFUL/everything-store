@@ -2,6 +2,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { assertOwner } from "./auth";
+import { log } from "./audit";
 
 const category = v.object({
   _id: v.id("categories"),
@@ -30,13 +31,18 @@ async function withCounts(
     order: number;
     active: boolean;
     parentId?: any;
-  }>
+  }>,
 ) {
   return Promise.all(
     rows.map(async (c) => ({
       ...c,
-      productCount: (await ctx.db.query("products").withIndex("by_category", (q: any) => q.eq("categoryId", c._id)).collect()).length,
-    }))
+      productCount: (
+        await ctx.db
+          .query("products")
+          .withIndex("by_category", (q: any) => q.eq("categoryId", c._id))
+          .collect()
+      ).length,
+    })),
   );
 }
 
@@ -45,7 +51,10 @@ export const list = query({
   returns: v.array(category),
   handler: async (ctx) => {
     const rows = await ctx.db.query("categories").withIndex("by_order").collect();
-    return await withCounts(ctx, rows.filter((r) => r.active));
+    return await withCounts(
+      ctx,
+      rows.filter((r) => r.active),
+    );
   },
 });
 
@@ -53,7 +62,7 @@ export const adminList = query({
   args: { key: v.string() },
   returns: v.array(category),
   handler: async (ctx, { key }) => {
-    assertOwner(key);
+    await assertOwner(key);
     const rows = await ctx.db.query("categories").withIndex("by_order").collect();
     return await withCounts(ctx, rows);
   },
@@ -86,7 +95,7 @@ export const save = mutation({
   },
   returns: v.id("categories"),
   handler: async (ctx, { key, id, ...fields }) => {
-    assertOwner(key);
+    await assertOwner(key);
     const clash = await ctx.db
       .query("categories")
       .withIndex("by_slug", (q) => q.eq("slug", fields.slug))
@@ -94,9 +103,22 @@ export const save = mutation({
     if (clash && clash._id !== id) throw new Error("That web name is already used");
     if (id) {
       await ctx.db.patch(id, fields);
+      await log(ctx, {
+        action: "category.save",
+        targetType: "category",
+        targetId: String(id),
+        summary: `Updated category ${fields.name}`,
+      });
       return id;
     }
-    return await ctx.db.insert("categories", fields);
+    const newId = await ctx.db.insert("categories", fields);
+    await log(ctx, {
+      action: "category.save",
+      targetType: "category",
+      targetId: String(newId),
+      summary: `Created category ${fields.name}`,
+    });
+    return newId;
   },
 });
 
@@ -104,12 +126,23 @@ export const remove = mutation({
   args: { key: v.string(), id: v.id("categories") },
   returns: v.null(),
   handler: async (ctx, { key, id }) => {
-    assertOwner(key);
+    await assertOwner(key);
     const children = await ctx.db.query("categories").collect();
-    if (children.some((c) => c.parentId === id)) throw new Error("Remove or move its subcategories first");
-    const products = await ctx.db.query("products").withIndex("by_category", (q) => q.eq("categoryId", id)).collect();
+    if (children.some((c) => c.parentId === id))
+      throw new Error("Remove or move its subcategories first");
+    const cat = await ctx.db.get(id);
+    const products = await ctx.db
+      .query("products")
+      .withIndex("by_category", (q) => q.eq("categoryId", id))
+      .collect();
     for (const p of products) await ctx.db.patch(p._id, { categoryId: undefined });
     await ctx.db.delete(id);
+    await log(ctx, {
+      action: "category.remove",
+      targetType: "category",
+      targetId: String(id),
+      summary: `Removed category ${cat?.name ?? id}`,
+    });
     return null;
   },
 });

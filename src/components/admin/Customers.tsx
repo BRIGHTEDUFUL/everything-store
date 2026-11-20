@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from "react";
 import { ChevronDown, Pencil, Users } from "lucide-react";
-import { m } from "@/lib/admin-api";
+import { api, m } from "@/lib/admin-api";
 import { money } from "@/lib/products";
 import type { AdminData, CustomerFull, Run } from "./types";
 import { dateLabel } from "./types";
@@ -38,7 +38,7 @@ export default function Customers({ data, k, run }: { data: AdminData; k: string
 
   const saveNote = (c: CustomerFull) =>
     run(async () => {
-      await m("customers:setNote", { key: k, id: c._id, note: draft });
+      await m(api.customers.setNote, { key: k, id: c._id as any, note: draft });
     }, "Note saved").then((ok) => {
       if (ok) setNoteFor(null);
     });

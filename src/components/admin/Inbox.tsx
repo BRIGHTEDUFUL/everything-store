@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Check, Inbox as InboxIcon, Mail } from "lucide-react";
-import { m } from "@/lib/admin-api";
+import { api, m } from "@/lib/admin-api";
 import type { AdminData, LeadFull, Run } from "./types";
 import { dateTimeLabel } from "./types";
 import { Badge, btnAltCls, cardCls, Empty, Panel, Toolbar } from "./ui";
@@ -21,7 +21,7 @@ export default function Inbox({ data, k, run }: { data: AdminData; k: string; ru
 
   const toggle = (l: LeadFull) =>
     run(
-      () => m("leads:markRead", { key: k, id: l._id, read: !l.read }),
+      () => m(api.leads.markRead, { key: k, id: l._id as any, read: !l.read }),
       l.read ? "Marked as unread" : "Marked as read",
     );
 

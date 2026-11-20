@@ -6,6 +6,8 @@ const variant = v.object({
   sku: v.optional(v.string()),
   priceDelta: v.number(),
   stock: v.number(),
+  reorderPoint: v.optional(v.number()),
+  location: v.optional(v.string()),
   attributes: v.optional(
     v.object({
       size: v.optional(v.string()),
@@ -46,9 +48,18 @@ export default defineSchema({
     compareAtPrice: v.optional(v.number()),
     tags: v.optional(v.array(v.string())),
     variants: v.optional(v.array(variant)),
+    status: v.optional(
+      v.union(v.literal("draft"), v.literal("published"), v.literal("archived"))
+    ),
+    metaTitle: v.optional(v.string()),
+    metaDescription: v.optional(v.string()),
+    location: v.optional(v.string()),
+    reorderPoint: v.optional(v.number()),
   })
     .index("by_slug", ["slug"])
-    .index("by_category", ["categoryId"]),
+    .index("by_category", ["categoryId"])
+    .index("by_sku", ["sku"])
+    .index("by_status", ["status"]),
   movements: defineTable({
     productId: v.id("products"),
     name: v.string(),
@@ -56,7 +67,13 @@ export default defineSchema({
     after: v.number(),
     reason: v.string(),
     at: v.number(),
-  }).index("by_at", ["at"]),
+    variantLabel: v.optional(v.string()),
+    supplierId: v.optional(v.id("suppliers")),
+    purchaseOrderId: v.optional(v.id("purchaseOrders")),
+  })
+    .index("by_at", ["at"])
+    .index("by_product", ["productId"])
+   .index("by_product_at", ["productId", "at"]),
   leads: defineTable({
     type: v.union(v.literal("newsletter"), v.literal("contact")),
     email: v.string(),
@@ -74,6 +91,7 @@ export default defineSchema({
     address: v.string(),
     city: v.string(),
     note: v.optional(v.string()),
+    tags: v.optional(v.array(v.string())),
     ordersCount: v.number(),
     totalSpent: v.number(),
     createdAt: v.number(),
@@ -130,11 +148,17 @@ export default defineSchema({
     }),
     paidAt: v.optional(v.number()),
     restocked: v.optional(v.boolean()),
+    trackingNumber: v.optional(v.string()),
+    carrier: v.optional(v.string()),
+    shippingNote: v.optional(v.string()),
+    returnReason: v.optional(v.string()),
     createdAt: v.number(),
   })
     .index("by_reference", ["reference"])
     .index("by_createdAt", ["createdAt"])
-    .index("by_customer", ["customerId"]),
+    .index("by_customer", ["customerId"])
+    .index("by_paymentStatus", ["paymentStatus"])
+    .index("by_fulfillmentStatus", ["fulfillmentStatus"]),
   settings: defineTable({
     storeName: v.string(),
     banner: v.string(),
@@ -151,5 +175,61 @@ export default defineSchema({
     announcement: v.optional(v.string()),
     taxRate: v.optional(v.number()),
     maintenanceMode: v.optional(v.boolean()),
+    alertEmail: v.optional(v.string()),
   }),
+  suppliers: defineTable({
+    name: v.string(),
+    contactName: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    email: v.optional(v.string()),
+    address: v.optional(v.string()),
+    notes: v.optional(v.string()),
+    active: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_name", ["name"]),
+  purchaseOrders: defineTable({
+    reference: v.string(),
+    supplierId: v.id("suppliers"),
+    status: v.union(
+      v.literal("draft"),
+      v.literal("ordered"),
+      v.literal("partially_received"),
+      v.literal("received"),
+      v.literal("cancelled")
+    ),
+    notes: v.optional(v.string()),
+    subtotal: v.number(),
+    expectedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    receivedAt: v.optional(v.number()),
+  })
+    .index("by_reference", ["reference"])
+    .index("by_supplier", ["supplierId"])
+    .index("by_status", ["status"]),
+  purchaseOrderItems: defineTable({
+    poId: v.id("purchaseOrders"),
+    productId: v.id("products"),
+    name: v.string(),
+    sku: v.optional(v.string()),
+    variantLabel: v.optional(v.string()),
+    qtyOrdered: v.number(),
+    qtyReceived: v.number(),
+    unitCost: v.number(),
+  }).index("by_po", ["poId"]),
+  orderNotes: defineTable({
+    orderId: v.id("orders"),
+    note: v.string(),
+    createdAt: v.number(),
+  }).index("by_order", ["orderId"]),
+  adminAudit: defineTable({
+    actor: v.string(),
+    action: v.string(),
+    targetType: v.optional(v.string()),
+    targetId: v.optional(v.string()),
+    summary: v.string(),
+    detail: v.optional(v.string()),
+    at: v.number(),
+  }).index("by_at", ["at"]),
 });

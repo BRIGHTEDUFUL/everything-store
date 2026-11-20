@@ -142,7 +142,7 @@ export default function ProductEditor({
 
     const payload = clean({
       ...docFields(f),
-      ...(f._id ? { id: f._id } : {}),
+      ...(f._id ? { id: f._id as any } : {}),
       slug: f.slug.trim() || slugify(f.name),
       name: f.name.trim(),
       category: f.category.trim(),

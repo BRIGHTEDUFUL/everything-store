@@ -5,7 +5,7 @@ import { api, internal } from "./_generated/api";
 const API = "https://api.paystack.co";
 
 function secretKey() {
-  const key = process.env.PAYSTACK_SECRET_KEY;
+  const key = process.env["PAYSTACK_SECRET_KEY"];
   if (!key) throw new Error("PAYSTACK_SECRET_KEY is not set in Convex");
   return key;
 }
@@ -44,7 +44,7 @@ export const initialize = action({
   },
 });
 
-export const verify = action({
+export const verify: any = action({
   args: { reference: v.string() },
   returns: v.object({ paid: v.boolean(), status: v.string() }),
   handler: async (ctx, { reference }) => {
