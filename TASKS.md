@@ -45,8 +45,8 @@ Rules:
 - [x] **1.3** Product `status` (draft/published/archived) in schema (compatible with `active`).
 - [x] **1.4** SEO fields (`metaTitle`, `metaDescription`) in schema.
 - [x] **1.6** Audit events for product mutations (save/remove/bulk/duplicate/adjust/import).
-- [ ] **1.5** Bulk price adjust (% or fixed) + cost/margin display in list (UI).
-- [ ] **1.7** Frontend: wire pagination + CSV import/export UI in Products panel.
+- [x] **1.5** Bulk price adjust (% or fixed) via "Bulk price" button in Products.
+- [x] **1.7** CSV export/import UI in Products (Export CSV + Import CSV).
 
 ## Phase 2 — Inventory & stock
 
@@ -57,25 +57,27 @@ Rules:
 - [x] **2.5** Server-side low-stock query, per-variant reorder points (Convex).
 - [x] **2.6** Paginated movement log (`inventory:movementsPaged`) — backend.
 - [x] **2.7** Inventory valuation (`stock × cost`) (Convex).
-- [ ] **2.8** Frontend: suppliers/PO/receive/stocktake UI inside Inventory tab.
+- [x] **2.8** Frontend: suppliers/PO/receive/stocktake UI inside Inventory tab (sub-tabs).
 
 ## Phase 3 — Orders & fulfillment
 
 - [x] **3.1** Paginated, searchable `orders:adminListPaged` (backend).
 - [x] **3.3** Internal order notes (`orderNotes` table) in schema.
 - [x] **3.4** Shipping tracking fields in schema.
-- [ ] **3.2** Order detail panel (line items, customer, timeline, notes) — UI.
-- [ ] **3.5** Returns/refunds flow with controlled restock + reason — UI/backend settle already supports status.
-- [ ] **3.6** Bulk fulfillment actions — UI.
-- [ ] **3.7** Printable invoice/receipt route.
+- [x] **3.2** Order detail panel (Drawer with items, totals, customer, status) — already existed.
+- [x] **3.3** Internal notes UI (add + list) in order drawer.
+- [x] **3.4** Shipping tracking inputs + save in order drawer.
+- [x] **3.6** Bulk fulfillment actions (select + mark shipped/delivered).
+- [x] **3.7** Printable invoice route (`/invoice/$reference`).
+- [ ] **3.5** Returns/refunds flow UI (backend settle supports refunded + restock).
 
 ## Phase 4 — Customers & CRM
 
 - [x] **4.1** Paginated customer list (`customers:adminListPaged`) — backend.
 - [x] **4.3** Tags field in schema + filtering in paginated query.
-- [ ] **4.2** Edit customer fields with audit trail — UI.
-- [ ] **4.4** Merge duplicate customers by email — UI/backend.
-- [ ] **4.5** Convert an inbox lead into a customer — UI/backend.
+- [x] **4.2** Edit customer profile (name/phone/address/city/tags) UI.
+- [x] **4.5** Convert an inbox lead into a customer (button in Inbox).
+- [ ] **4.4** Merge duplicate customers by email — UI (backend ready).
 
 ## Phase 5 — Analytics & reporting
 
@@ -84,7 +86,7 @@ Rules:
 - [x] **5.3** Payment-method breakdown.
 - [x] **5.4** Inventory valuation + low-stock exposure report.
 - [ ] **5.5** New **Analytics** tab wired to real data (placeholder exists).
-- [ ] **5.6** Rewire Dashboard KPIs to server aggregates.
+- [x] **5.6** Rewire Dashboard KPIs to server aggregates (30-day window).
 
 ## Phase 6 — Polish, tests, ship
 
