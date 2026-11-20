@@ -337,3 +337,25 @@ export const importRows = mutation({
     return { created, updated };
   },
 });
+
+export const bulkPrice = mutation({
+  args: {
+    key: v.string(),
+    ids: v.array(v.id("products")),
+    mode: v.union(v.literal("percent"), v.literal("fixed")),
+    value: v.number(),
+  },
+  returns: v.number(),
+  handler: async (ctx, { key, ids, mode, value }) => {
+    await assertOwner(key);
+    for (const id of ids) {
+      const p = await ctx.db.get(id);
+      if (!p) continue;
+      const newPrice = mode === "percent" ? Math.round(p.price * (1 + value / 100) * 100) / 100 : Math.round((p.price + value) * 100) / 100;
+      if (newPrice <= 0) continue;
+      await ctx.db.patch(id, { price: newPrice });
+    }
+    await log(ctx, { action: "product.bulkPrice", targetType: "product", summary: `Bulk price ${mode} ${value} on ${ids.length} products` });
+    return ids.length;
+  },
+});

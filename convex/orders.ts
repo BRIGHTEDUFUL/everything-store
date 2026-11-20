@@ -317,3 +317,78 @@ export const expirePending = internalMutation({
     return null;
   },
 });
+
+export const addNote = mutation({
+  args: { key: v.string(), orderId: v.id("orders"), note: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { key, orderId, note }) => {
+    await assertOwner(key);
+    const order = await ctx.db.get(orderId);
+    if (!order) throw new Error("Order not found");
+    await ctx.db.insert("orderNotes", { orderId, note, createdAt: Date.now() });
+    await log(ctx, { action: "order.note", targetType: "order", targetId: order.reference, summary: "Added note to order" });
+    return null;
+  },
+});
+
+export const notesFor = query({
+  args: { key: v.string(), orderId: v.id("orders") },
+  handler: async (ctx, { key, orderId }) => {
+    await assertOwner(key);
+    return await ctx.db.query("orderNotes").withIndex("by_order", (q) => q.eq("orderId", orderId)).collect();
+  },
+});
+
+export const bulkSettle = mutation({
+  args: {
+    key: v.string(),
+    references: v.array(v.string()),
+    paymentStatus: v.optional(v.union(v.literal("paid"), v.literal("failed"), v.literal("refunded"))),
+    fulfillmentStatus: v.optional(v.union(v.literal("processing"), v.literal("shipped"), v.literal("delivered"), v.literal("cancelled"))),
+  },
+  returns: v.number(),
+  handler: async (ctx, { key, references, paymentStatus: ps, fulfillmentStatus: fs }) => {
+    await assertOwner(key);
+    let done = 0;
+    for (const reference of references) {
+      const order = await ctx.db.query("orders").withIndex("by_reference", (q) => q.eq("reference", reference)).unique();
+      if (!order) continue;
+      const patch: Record<string, unknown> = {};
+      if (ps) {
+        patch["paymentStatus"] = ps;
+        if (ps === "paid") patch["paidAt"] = Date.now();
+      }
+      if (fs) patch["fulfillmentStatus"] = fs;
+      await ctx.db.patch(order._id, patch);
+      if (fs === "cancelled" && order.paymentStatus !== "paid" && !order.restocked) {
+        await restock(ctx, order);
+      }
+      done += 1;
+    }
+    await log(ctx, { action: "order.bulkSettle", targetType: "order", summary: `Bulk updated ${done} orders` });
+    return done;
+  },
+});
+
+export const updateTracking = mutation({
+  args: {
+    key: v.string(),
+    reference: v.string(),
+    trackingNumber: v.optional(v.string()),
+    carrier: v.optional(v.string()),
+    shippingNote: v.optional(v.string()),
+  },
+  returns: v.null(),
+  handler: async (ctx, { key, reference, trackingNumber, carrier, shippingNote }) => {
+    await assertOwner(key);
+    const order = await ctx.db.query("orders").withIndex("by_reference", (q) => q.eq("reference", reference)).unique();
+    if (!order) throw new Error("Order not found");
+    await ctx.db.patch(order._id, {
+      ...(trackingNumber !== undefined ? { trackingNumber } : {}),
+      ...(carrier !== undefined ? { carrier } : {}),
+      ...(shippingNote !== undefined ? { shippingNote } : {}),
+    });
+    await log(ctx, { action: "order.tracking", targetType: "order", targetId: reference, summary: "Updated tracking details" });
+    return null;
+  },
+});

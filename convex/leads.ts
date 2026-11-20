@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { assertOwner } from "./auth";
+import { log } from "./audit";
 
 const leadValidator = v.object({
   _id: v.id("leads"),
@@ -70,5 +71,36 @@ export const adminList = query({
   handler: async (ctx, { key }) => {
     await assertOwner(key);
     return await ctx.db.query("leads").withIndex("by_createdAt").order("desc").take(200);
+  },
+});
+
+export const convertToCustomer = mutation({
+  args: { key: v.string(), id: v.id("leads") },
+  returns: v.id("customers"),
+  handler: async (ctx, { key, id }) => {
+    await assertOwner(key);
+    const lead = await ctx.db.get(id);
+    if (!lead) throw new Error("Lead not found");
+    const existing = await ctx.db.query("customers").withIndex("by_email", (q) => q.eq("email", lead.email)).first();
+    if (existing) {
+      await ctx.db.patch(id, { read: true });
+      return existing._id;
+    }
+    const now = Date.now();
+    const newId = await ctx.db.insert("customers", {
+      email: lead.email,
+      name: lead.name ?? "",
+      phone: "",
+      address: "",
+      city: "",
+      ordersCount: 0,
+      totalSpent: 0,
+      createdAt: now,
+      updatedAt: now,
+      ...(lead.message ? { note: lead.message } : {}),
+    });
+    await ctx.db.patch(id, { read: true });
+    await log(ctx, { action: "lead.convert", targetType: "lead", targetId: String(id), summary: `Converted lead ${lead.email} to customer` });
+    return newId;
   },
 });

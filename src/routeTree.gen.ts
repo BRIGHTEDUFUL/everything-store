@@ -18,6 +18,7 @@ import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
+import { Route as InvoiceReferenceRouteImport } from './routes/invoice.$reference'
 import { Route as OrderIdRouteImport } from './routes/order.$id'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 
@@ -66,6 +67,11 @@ const CategorySlugRoute = CategorySlugRouteImport.update({
   path: '/category/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InvoiceReferenceRoute = InvoiceReferenceRouteImport.update({
+  id: '/invoice/$reference',
+  path: '/invoice/$reference',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrderIdRoute = OrderIdRouteImport.update({
   id: '/order/$id',
   path: '/order/$id',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/shop': typeof ShopRoute
   '/wishlist': typeof WishlistRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/invoice/$reference': typeof InvoiceReferenceRoute
   '/order/$id': typeof OrderIdRoute
   '/product/$id': typeof ProductIdRoute
 }
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/shop': typeof ShopRoute
   '/wishlist': typeof WishlistRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/invoice/$reference': typeof InvoiceReferenceRoute
   '/order/$id': typeof OrderIdRoute
   '/product/$id': typeof ProductIdRoute
 }
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/shop': typeof ShopRoute
   '/wishlist': typeof WishlistRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/invoice/$reference': typeof InvoiceReferenceRoute
   '/order/$id': typeof OrderIdRoute
   '/product/$id': typeof ProductIdRoute
 }
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/wishlist'
     | '/category/$slug'
+    | '/invoice/$reference'
     | '/order/$id'
     | '/product/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/wishlist'
     | '/category/$slug'
+    | '/invoice/$reference'
     | '/order/$id'
     | '/product/$id'
   id:
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/wishlist'
     | '/category/$slug'
+    | '/invoice/$reference'
     | '/order/$id'
     | '/product/$id'
   fileRoutesById: FileRoutesById
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRoute
   WishlistRoute: typeof WishlistRoute
   CategorySlugRoute: typeof CategorySlugRoute
+  InvoiceReferenceRoute: typeof InvoiceReferenceRoute
   OrderIdRoute: typeof OrderIdRoute
   ProductIdRoute: typeof ProductIdRoute
 }
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategorySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/invoice/$reference': {
+      id: '/invoice/$reference'
+      path: '/invoice/$reference'
+      fullPath: '/invoice/$reference'
+      preLoaderRoute: typeof InvoiceReferenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/order/$id': {
       id: '/order/$id'
       path: '/order/$id'
@@ -265,6 +285,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRoute,
   WishlistRoute: WishlistRoute,
   CategorySlugRoute: CategorySlugRoute,
+  InvoiceReferenceRoute: InvoiceReferenceRoute,
   OrderIdRoute: OrderIdRoute,
   ProductIdRoute: ProductIdRoute,
 }

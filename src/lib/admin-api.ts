@@ -99,9 +99,11 @@ export type PaymentMethod =
 export type Order = {
   _id: string;
   reference: string;
-  items: { slug: string; name: string; unitPrice: number; qty: number; image: string }[];
+  items: { slug: string; name: string; unitPrice: number; qty: number; image: string; variantLabel?: string }[];
   subtotal: number;
   shipping: number;
+  discount?: number;
+  tax?: number;
   total: number;
   currency: "GHS";
   amountInSubunits: number;

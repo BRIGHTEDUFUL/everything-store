@@ -123,3 +123,47 @@ export const setNote = mutation({
     return null;
   },
 });
+
+export const update = mutation({
+  args: {
+    key: v.string(),
+    id: v.id("customers"),
+    name: v.string(),
+    phone: v.string(),
+    address: v.string(),
+    city: v.string(),
+    note: v.optional(v.string()),
+    tags: v.optional(v.array(v.string())),
+  },
+  returns: v.null(),
+  handler: async (ctx, { key, id, ...fields }) => {
+    await assertOwner(key);
+    await ctx.db.patch(id, { ...fields, updatedAt: Date.now() });
+    await log(ctx, { action: "customer.update", targetType: "customer", targetId: String(id), summary: "Updated customer profile" });
+    return null;
+  },
+});
+
+export const merge = mutation({
+  args: { key: v.string(), targetId: v.id("customers"), sourceId: v.id("customers") },
+  returns: v.null(),
+  handler: async (ctx, { key, targetId, sourceId }) => {
+    await assertOwner(key);
+    if (targetId === sourceId) throw new Error("Cannot merge a customer into itself");
+    const target = await ctx.db.get(targetId);
+    const source = await ctx.db.get(sourceId);
+    if (!target || !source) throw new Error("Customer not found");
+    await ctx.db.patch(targetId, {
+      ordersCount: target.ordersCount + source.ordersCount,
+      totalSpent: target.totalSpent + source.totalSpent,
+      ...(target.note || source.note ? { note: target.note ?? source.note } : {}),
+      tags: Array.from(new Set([...(target.tags ?? []), ...(source.tags ?? [])])),
+      updatedAt: Date.now(),
+    });
+    const orders = await ctx.db.query("orders").withIndex("by_customer", (q) => q.eq("customerId", sourceId)).collect();
+    for (const o of orders) await ctx.db.patch(o._id, { customerId: targetId });
+    await ctx.db.delete(sourceId);
+    await log(ctx, { action: "customer.merge", targetType: "customer", targetId: String(targetId), summary: `Merged ${source.email} into ${target.email}` });
+    return null;
+  },
+});

@@ -312,7 +312,7 @@ function AdminConsole({ k, logout }: { k: string; logout: () => void }) {
           <Spinner label="Loading your store…" />
         ) : (
           <>
-            {tab === "dashboard" && <Dashboard data={data} onNavigate={setTab} />}
+            {tab === "dashboard" && <Dashboard data={data} k={k} onNavigate={setTab} />}
             {tab === "analytics" && <Analytics k={k} />}
             {tab === "products" && <Products data={data} k={k} run={run} />}
             {tab === "categories" && <Categories data={data} k={k} run={run} />}

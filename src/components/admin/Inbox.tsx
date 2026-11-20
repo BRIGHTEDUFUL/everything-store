@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState } from "react";
-import { Check, Inbox as InboxIcon, Mail } from "lucide-react";
+import { Check, Inbox as InboxIcon, Mail, UserPlus } from "lucide-react";
 import { api, m } from "@/lib/admin-api";
 import type { AdminData, LeadFull, Run } from "./types";
 import { dateTimeLabel } from "./types";
@@ -92,6 +93,18 @@ export default function Inbox({ data, k, run }: { data: AdminData; k: string; ru
               <button onClick={() => void toggle(l)} className={btnAltCls}>
                 {l.read ? <Mail className="h-4 w-4" /> : <Check className="h-4 w-4" />}
                 {l.read ? "Mark unread" : "Mark read"}
+              </button>
+              <button
+                onClick={() =>
+                  void run(
+                    () => m(api.leads.convertToCustomer, { key: k, id: l._id as any }),
+                    "Lead converted to customer",
+                  )
+                }
+                className={btnAltCls}
+                title="Create a customer record from this lead"
+              >
+                <UserPlus className="h-4 w-4" /> Convert to customer
               </button>
             </div>
           ))}

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment, useMemo, useState } from "react";
 import { ChevronDown, Pencil, Users } from "lucide-react";
 import { api, m } from "@/lib/admin-api";
@@ -11,6 +12,7 @@ import {
   cardCls,
   Empty,
   fulfillmentTone,
+  inputCls,
   Panel,
   Search as SearchBox,
   textareaCls,
@@ -21,6 +23,14 @@ export default function Customers({ data, k, run }: { data: AdminData; k: string
   const [expanded, setExpanded] = useState<string | null>(null);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({
+    name: "",
+    phone: "",
+    address: "",
+    city: "",
+    tags: "",
+  });
 
   const shown = useMemo(() => {
     const needle = find.trim().toLowerCase();
@@ -106,20 +116,114 @@ export default function Customers({ data, k, run }: { data: AdminData; k: string
                           {dateLabel(c.createdAt)}
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <button
-                            onClick={() => {
-                              setNoteFor(noteFor === c._id ? null : c._id);
-                              setDraft(c.note ?? "");
-                            }}
-                            className="inline-flex items-center gap-1 text-xs text-accent hover:underline"
-                          >
-                            <Pencil className="h-3.5 w-3.5" /> {c.note ? "Edit note" : "Add note"}
-                          </button>
+                          <div className="flex flex-col items-end gap-1">
+                            <button
+                              onClick={() => {
+                                setNoteFor(noteFor === c._id ? null : c._id);
+                                setDraft(c.note ?? "");
+                              }}
+                              className="inline-flex items-center gap-1 text-xs text-accent hover:underline"
+                            >
+                              <Pencil className="h-3.5 w-3.5" /> {c.note ? "Edit note" : "Add note"}
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditing(c._id);
+                                setEditForm({
+                                  name: c.name,
+                                  phone: c.phone,
+                                  address: c.address,
+                                  city: c.city,
+                                  tags: (c.tags ?? []).join(", "),
+                                });
+                              }}
+                              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-accent"
+                            >
+                              Edit profile
+                            </button>
+                          </div>
                         </td>
                       </tr>
                       {isOpen && (
                         <tr>
                           <td colSpan={7} className="bg-muted/20 px-6 py-4">
+                            {editing === c._id && (
+                              <div className="mb-4 max-w-xl space-y-2 rounded-2xl bg-card p-4">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                  Edit profile
+                                </p>
+                                <input
+                                  className={inputCls}
+                                  placeholder="Name"
+                                  value={editForm.name}
+                                  onChange={(e) =>
+                                    setEditForm({ ...editForm, name: e.target.value })
+                                  }
+                                />
+                                <input
+                                  className={inputCls}
+                                  placeholder="Phone"
+                                  value={editForm.phone}
+                                  onChange={(e) =>
+                                    setEditForm({ ...editForm, phone: e.target.value })
+                                  }
+                                />
+                                <input
+                                  className={inputCls}
+                                  placeholder="Address"
+                                  value={editForm.address}
+                                  onChange={(e) =>
+                                    setEditForm({ ...editForm, address: e.target.value })
+                                  }
+                                />
+                                <input
+                                  className={inputCls}
+                                  placeholder="City"
+                                  value={editForm.city}
+                                  onChange={(e) =>
+                                    setEditForm({ ...editForm, city: e.target.value })
+                                  }
+                                />
+                                <input
+                                  className={inputCls}
+                                  placeholder="Tags (comma separated)"
+                                  value={editForm.tags}
+                                  onChange={(e) =>
+                                    setEditForm({ ...editForm, tags: e.target.value })
+                                  }
+                                />
+                                <div className="flex gap-2">
+                                  <button
+                                    onClick={() =>
+                                      void run(
+                                        () =>
+                                          m(api.customers.update, {
+                                            key: k,
+                                            id: c._id as any,
+                                            name: editForm.name,
+                                            phone: editForm.phone,
+                                            address: editForm.address,
+                                            city: editForm.city,
+                                            tags: editForm.tags
+                                              .split(",")
+                                              .map((t) => t.trim())
+                                              .filter(Boolean),
+                                          }),
+                                        "Customer updated",
+                                      ).then((ok) => {
+                                        if (ok) setEditing(null);
+                                      })
+                                    }
+                                    className={btnCls}
+                                  >
+                                    Save
+                                  </button>
+                                  <button onClick={() => setEditing(null)} className={btnAltCls}>
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                            )}
                             {noteFor === c._id && (
                               <div className="mb-4 max-w-xl space-y-2 rounded-2xl bg-card p-4">
                                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

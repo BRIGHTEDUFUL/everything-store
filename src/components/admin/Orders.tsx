@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
-import { ArrowRight, Package, Search } from "lucide-react";
-import { api, m, type ArgsOf } from "@/lib/admin-api";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, CheckSquare, Package, Search, Square, Truck } from "lucide-react";
+import { api, m, q, type ArgsOf } from "@/lib/admin-api";
+import type { OrderNote } from "@/lib/admin-api";
 import { methodLabel } from "@/lib/payment-info";
 import { money } from "@/lib/products";
 import type { AdminData, FulfillmentStatus, OrderFull, PaymentStatus, Run } from "./types";
@@ -25,6 +27,10 @@ export default function Orders({ data, k, run }: { data: AdminData; k: string; r
   const [payment, setPayment] = useState<PaymentStatus | "all">("all");
   const [fulfillment, setFulfillment] = useState<FulfillmentStatus | "all">("all");
   const [open, setOpen] = useState<OrderFull | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [notes, setNotes] = useState<OrderNote[]>([]);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [tracking, setTracking] = useState({ trackingNumber: "", carrier: "", shippingNote: "" });
 
   const shown = useMemo(() => {
     const needle = find.trim().toLowerCase();
@@ -118,6 +124,22 @@ export default function Orders({ data, k, run }: { data: AdminData; k: string; r
 
   const active = open ? (shown.find((o) => o._id === open._id) ?? open) : null;
 
+  useEffect(() => {
+    if (!active) {
+      setNotes([]);
+      setNoteDraft("");
+      return;
+    }
+    setTracking({
+      trackingNumber: (active as any).trackingNumber ?? "",
+      carrier: (active as any).carrier ?? "",
+      shippingNote: (active as any).shippingNote ?? "",
+    });
+    q(api.orders.notesFor, { key: k, orderId: active._id as any })
+      .then((r) => setNotes(r as OrderNote[]))
+      .catch(() => setNotes([]));
+  }, [active, k]);
+
   return (
     <Panel title="Orders" subtitle={`${data.orders.length} orders on record`}>
       <div className={`${cardCls} p-4`}>
@@ -154,6 +176,47 @@ export default function Orders({ data, k, run }: { data: AdminData; k: string; r
         </Toolbar>
       </div>
 
+      {selected.size > 0 && (
+        <div className={`${cardCls} flex flex-wrap items-center gap-3 p-4`}>
+          <span className="text-sm font-medium">{selected.size} selected</span>
+          <button
+            onClick={() =>
+              void run(
+                () =>
+                  m(api.orders.bulkSettle, {
+                    key: k,
+                    references: [...selected],
+                    fulfillmentStatus: "shipped",
+                  }),
+                "Marked as shipped",
+              ).then(() => setSelected(new Set()))
+            }
+            className={btnCls}
+          >
+            Mark shipped
+          </button>
+          <button
+            onClick={() =>
+              void run(
+                () =>
+                  m(api.orders.bulkSettle, {
+                    key: k,
+                    references: [...selected],
+                    fulfillmentStatus: "delivered",
+                  }),
+                "Marked as delivered",
+              ).then(() => setSelected(new Set()))
+            }
+            className={btnAltCls}
+          >
+            Mark delivered
+          </button>
+          <button onClick={() => setSelected(new Set())} className={btnAltCls}>
+            Clear
+          </button>
+        </div>
+      )}
+
       {shown.length === 0 ? (
         <div className={cardCls}>
           <Empty title="No orders found" hint="Try clearing a filter or search term." />
@@ -171,6 +234,26 @@ export default function Orders({ data, k, run }: { data: AdminData; k: string; r
               }}
               className={`${cardCls} cursor-pointer p-5 text-left transition hover:border-accent`}
             >
+              <div className="mb-2 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                <button
+                  onClick={() =>
+                    setSelected((prev) => {
+                      const next = new Set(prev);
+                      if (next.has(o.reference)) next.delete(o.reference);
+                      else next.add(o.reference);
+                      return next;
+                    })
+                  }
+                  className="text-muted-foreground hover:text-accent"
+                  aria-label="Select order"
+                >
+                  {selected.has(o.reference) ? (
+                    <CheckSquare className="h-4 w-4" />
+                  ) : (
+                    <Square className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-2xl">
@@ -311,6 +394,108 @@ export default function Orders({ data, k, run }: { data: AdminData; k: string; r
                 Update order
               </p>
               {actions(active)}
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Tracking
+              </p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <input
+                  className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                  placeholder="Tracking number"
+                  value={tracking.trackingNumber}
+                  onChange={(e) => setTracking({ ...tracking, trackingNumber: e.target.value })}
+                />
+                <input
+                  className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                  placeholder="Carrier"
+                  value={tracking.carrier}
+                  onChange={(e) => setTracking({ ...tracking, carrier: e.target.value })}
+                />
+                <input
+                  className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                  placeholder="Shipping note"
+                  value={tracking.shippingNote}
+                  onChange={(e) => setTracking({ ...tracking, shippingNote: e.target.value })}
+                />
+              </div>
+              <button
+                onClick={() =>
+                  void run(
+                    () =>
+                      m(api.orders.updateTracking, {
+                        key: k,
+                        reference: active.reference,
+                        ...(tracking.trackingNumber
+                          ? { trackingNumber: tracking.trackingNumber }
+                          : {}),
+                        ...(tracking.carrier ? { carrier: tracking.carrier } : {}),
+                        ...(tracking.shippingNote ? { shippingNote: tracking.shippingNote } : {}),
+                      } as any),
+                    "Tracking saved",
+                  )
+                }
+                className={`${btnAltCls} mt-2`}
+              >
+                <Truck className="h-4 w-4" /> Save tracking
+              </button>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Tracking fields are stored on the order; use the status buttons above to update
+                fulfilment.
+              </p>
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Internal notes
+              </p>
+              {notes.length > 0 && (
+                <div className="mb-3 space-y-2">
+                  {notes.map((n) => (
+                    <div
+                      key={n._id}
+                      className="rounded-xl border border-border bg-muted/40 p-3 text-sm"
+                    >
+                      <p className="whitespace-pre-wrap">{n.note}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {dateTimeLabel(n.createdAt)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <textarea
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                rows={2}
+                placeholder="Add an internal note…"
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+              />
+              <button
+                onClick={() =>
+                  void run(
+                    () =>
+                      m(api.orders.addNote, {
+                        key: k,
+                        orderId: active._id as any,
+                        note: noteDraft,
+                      }),
+                    "Note added",
+                  ).then((ok) => {
+                    if (ok) {
+                      setNoteDraft("");
+                      q(api.orders.notesFor, { key: k, orderId: active!._id as any })
+                        .then((r) => setNotes(r as OrderNote[]))
+                        .catch(() => {});
+                    }
+                  })
+                }
+                disabled={!noteDraft.trim()}
+                className={`${btnCls} mt-2`}
+              >
+                Add note
+              </button>
             </div>
 
             {active.restocked && (

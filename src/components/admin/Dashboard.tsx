@@ -34,16 +34,34 @@ export type Tab =
   | "activity"
   | "settings";
 
+import { useEffect, useState } from "react";
+import { q } from "@/lib/admin-api";
+import { api } from "../../../convex/_generated/api";
+import type { AnalyticsSummary } from "@/lib/admin-api";
+
 export default function Dashboard({
   data,
+  k,
   onNavigate,
 }: {
   data: AdminData;
+  k: string;
   onNavigate: (tab: Tab) => void;
 }) {
+  const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
+  useEffect(() => {
+    const to = Date.now();
+    const from = to - 30 * 24 * 60 * 60 * 1000;
+    q(api.analytics.summary, { key: k, from, to })
+      .then((s) => setSummary(s as AnalyticsSummary))
+      .catch(() => {});
+  }, [k]);
   const paid = useMemo(() => data.orders.filter((o) => o.paymentStatus === "paid"), [data.orders]);
-  const revenue = paid.reduce((sum, o) => sum + o.total, 0);
-  const units = paid.reduce((sum, o) => sum + o.items.reduce((n, i) => n + i.qty, 0), 0);
+  const clientRevenue = paid.reduce((sum, o) => sum + o.total, 0);
+  const clientUnits = paid.reduce((sum, o) => sum + o.items.reduce((n, i) => n + i.qty, 0), 0);
+  const revenue = summary?.revenue ?? clientRevenue;
+  const units = summary?.units ?? clientUnits;
+  const ordersCount = summary?.orders ?? data.orders.length;
   const lowCount = data.products.filter(isLow).length;
   const newLeads = data.leads.filter((l) => !l.read).length;
 
@@ -84,7 +102,7 @@ export default function Dashboard({
     >
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
         <Stat label="Revenue" value={money(revenue)} sub="From paid orders" tone="accent" />
-        <Stat label="Orders" value={data.orders.length} sub={`${paid.length} paid`} />
+        <Stat label="Orders" value={ordersCount} sub={`${paid.length} paid (30d)`} />
         <Stat label="Units sold" value={units} sub="Across paid orders" />
         <Stat
           label="Low stock"

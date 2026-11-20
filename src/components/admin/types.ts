@@ -118,6 +118,7 @@ export type CustomerFull = {
   address: string;
   city: string;
   note?: string | undefined;
+  tags?: string[] | undefined;
   ordersCount: number;
   totalSpent: number;
   createdAt: number;

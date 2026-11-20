@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from "react";
 import { Copy, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { api, m, type ArgsOf } from "@/lib/admin-api";
+import { api, m, q, type ArgsOf } from "@/lib/admin-api";
 import { money } from "@/lib/products";
 import type { AdminData, AdminProductFull } from "./types";
 import { blankProduct, dateLabel, isLow, type Run } from "./types";
@@ -30,6 +31,7 @@ export default function Products({ data, k, run }: { data: AdminData; k: string;
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [edit, setEdit] = useState<AdminProductFull | null>(null);
+  const [csvBusy, setCsvBusy] = useState(false);
 
   const categories = useMemo(
     () =>
@@ -118,9 +120,112 @@ export default function Products({ data, k, run }: { data: AdminData; k: string;
       title="Products"
       subtitle={`${data.products.length} items in your catalogue`}
       actions={
-        <button onClick={() => setEdit({ ...blankProduct })} className={btnCls}>
-          <Plus className="h-4 w-4" /> Add product
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setEdit({ ...blankProduct })} className={btnCls}>
+            <Plus className="h-4 w-4" /> Add product
+          </button>
+          <button
+            onClick={async () => {
+              if (!selected.length) return alert("Select products first");
+              const mode = window.prompt("Mode: percent or fixed?", "percent");
+              if (mode !== "percent" && mode !== "fixed") return;
+              const val = Number(
+                window.prompt(
+                  mode === "percent" ? "Percent change (e.g. 10 or -5):" : "Fixed amount to add:",
+                  "0",
+                ),
+              );
+              if (Number.isNaN(val)) return;
+              await run(
+                () => m(api.products.bulkPrice, { key: k, ids: selected as any, mode, value: val }),
+                `Bulk price updated for ${selected.length} products`,
+              );
+            }}
+            disabled={!selected.length}
+            className={btnAltCls}
+          >
+            Bulk price
+          </button>
+          <button
+            onClick={async () => {
+              setCsvBusy(true);
+              try {
+                const csv = await q(api.products.exportCsv, { key: k });
+                const blob = new Blob([csv as string], { type: "text/csv" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "products.csv";
+                a.click();
+                URL.revokeObjectURL(url);
+              } finally {
+                setCsvBusy(false);
+              }
+            }}
+            disabled={csvBusy}
+            className={btnAltCls}
+          >
+            Export CSV
+          </button>
+          <label className={`${btnAltCls} cursor-pointer`}>
+            {csvBusy ? "Importing…" : "Import CSV"}
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setCsvBusy(true);
+                try {
+                  const text = await file.text();
+                  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+                  if (lines.length < 2) return;
+                  const header = (lines[0] ?? "")
+                    .split(",")
+                    .map((h) => h.trim().replace(/^"|"$/g, ""));
+                  const idx = (name: string) => header.indexOf(name);
+                  const rows = lines
+                    .slice(1)
+                    .map((line) => {
+                      const cols = line
+                        .split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)
+                        .map((c) => c.trim().replace(/^"|"$/g, "").replace(/""/g, '"'));
+                      const get = (name: string) => {
+                        const i = idx(name);
+                        return i >= 0 ? (cols[i] ?? "") : "";
+                      };
+                      const row: Record<string, unknown> = {
+                        slug: get("slug"),
+                        name: get("name"),
+                        category: get("category"),
+                        price: Number(get("price") || 0),
+                      };
+                      const image = get("image");
+                      if (image) row["image"] = image;
+                      const blurb = get("blurb");
+                      if (blurb) row["blurb"] = blurb;
+                      const stock = get("stock");
+                      if (stock) row["stock"] = Number(stock);
+                      const sku = get("sku");
+                      if (sku) row["sku"] = sku;
+                      const cost = get("cost");
+                      if (cost) row["cost"] = Number(cost);
+                      const active = get("active");
+                      if (active) row["active"] = active === "true";
+                      return row as any;
+                    })
+                    .filter((r: any) => r.slug && r.name);
+                  await m(api.products.importRows, { key: k, rows });
+                  await run(async () => {}, "Imported products");
+                } finally {
+                  setCsvBusy(false);
+                  e.target.value = "";
+                }
+              }}
+            />
+          </label>
+        </div>
       }
     >
       <div className={`${cardCls} p-4`}>
