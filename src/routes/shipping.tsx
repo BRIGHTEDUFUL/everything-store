@@ -5,6 +5,9 @@ import { Shell } from "@/components/Shell";
 export const Route = createFileRoute("/shipping")({
   head: () => ({
     meta: [
+      { property: "og:description", content: "Free shipping over GH₵500, 30-day returns, and how delivery works at Everyday." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Shipping & returns — Everyday" },
       { name: "description", content: "Free shipping over GH₵500, 30-day returns, and how delivery works at Everyday." },
       { property: "og:title", content: "Shipping & returns — Everyday" },

@@ -5,6 +5,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
+      { property: "og:description", content: "Answers about ordering, payments, delivery and returns at Everyday." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "FAQ — Everyday" },
       { name: "description", content: "Answers about ordering, payments, delivery and returns at Everyday." },
       { property: "og:title", content: "FAQ — Everyday" },

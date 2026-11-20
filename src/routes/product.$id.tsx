@@ -21,6 +21,8 @@ export const Route = createFileRoute("/product/$id")({
     throw notFound();
   },
   head: ({ loaderData }) => ({ meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     { title: loaderData ? `${loaderData.name} — Everyday` : "Product — Everyday" },
     { name: "description", content: loaderData?.blurb ?? "Shop at Everyday." },
     { property: "og:title", content: loaderData?.name ?? "Everyday" },
