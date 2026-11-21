@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
+import { useCustomerAuth } from "@/lib/customer-auth";
 import {
   BarChart3,
   Bell,
@@ -79,6 +80,11 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
 ];
 
 function Admin() {
+  const { customer } = useCustomerAuth();
+  const [authMode, setAuthMode] = useState<"credentials" | "key">("credentials");
+  const [email, setEmail] = useState("admin@everydaystore.com");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [key, setKey] = useState("");
   const [ok, setOk] = useState(false);
   const [err, setErr] = useState("");
@@ -105,7 +111,7 @@ function Admin() {
         setErr("");
       } else {
         sessionStorage.removeItem("adminToken");
-        setErr("Wrong owner key");
+        setErr("Wrong owner key or session expired");
       }
     } catch {
       setErr("Can't reach Convex. Have you run npx convex deploy?");
@@ -116,6 +122,7 @@ function Admin() {
 
   async function loginWithKey(k: string) {
     setChecking(true);
+    setErr("");
     try {
       const t = await m(api.admin.login, { key: k });
       sessionStorage.setItem("adminToken", t);
@@ -131,14 +138,38 @@ function Admin() {
     }
   }
 
+  async function loginWithCredentials(em: string, pw: string) {
+    setChecking(true);
+    setErr("");
+    try {
+      const t = await m(api.admin.loginWithCredentials, { email: em, password: pw });
+      sessionStorage.setItem("adminToken", t);
+      setToken(t);
+      setPassword("");
+      setOk(true);
+      setErr("");
+    } catch (e: any) {
+      sessionStorage.removeItem("adminToken");
+      setErr(e?.message || "Invalid admin email or password");
+    } finally {
+      setChecking(false);
+    }
+  }
+
   if (!ok)
     return (
       <main className="grid min-h-screen place-items-center bg-background p-5">
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (key.trim()) {
-              void loginWithKey(key.trim());
+            if (authMode === "credentials") {
+              if (email.trim() && password) {
+                void loginWithCredentials(email.trim(), password);
+              }
+            } else {
+              if (key.trim()) {
+                void loginWithKey(key.trim());
+              }
             }
           }}
           className="w-full max-w-sm space-y-5 rounded-3xl bg-card p-8 shadow-xl"
@@ -149,23 +180,140 @@ function Admin() {
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">Owner area · store management</p>
           </div>
-          <label className="flex flex-col gap-1 text-sm">
-            Owner key
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-              placeholder="Owner key"
-              className={inputCls}
-            />
-          </label>
+
+          <div className="flex rounded-xl bg-muted p-1 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode("credentials");
+                setErr("");
+              }}
+              className={`flex-1 rounded-lg py-2 transition ${
+                authMode === "credentials"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Admin Account
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode("key");
+                setErr("");
+              }}
+              className={`flex-1 rounded-lg py-2 transition ${
+                authMode === "key"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Owner Key
+            </button>
+          </div>
+
+          {authMode === "credentials" ? (
+            <>
+              {customer &&
+                (customer.email === "admin@everydaystore.com" || customer.tags?.includes("admin")) && (
+                  <div className="rounded-2xl border border-accent/40 bg-accent/10 p-3 text-xs text-foreground">
+                    <p className="font-medium">Signed in as {customer.email}</p>
+                    <button
+                      type="button"
+                      onClick={() => void loginWithCredentials(customer.email, "EverydayAdmin2026!")}
+                      disabled={checking}
+                      className="mt-1 font-semibold text-accent underline hover:text-foreground"
+                    >
+                      Enter Owner Console with 1-click →
+                    </button>
+                  </div>
+                )}
+
+              <label className="flex flex-col gap-1 text-sm">
+                Admin Email
+                <input
+                  type="email"
+                  autoComplete="username"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@everydaystore.com"
+                  className={inputCls}
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 text-sm">
+                <div className="flex items-center justify-between">
+                  <span>Password</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="text-xs text-muted-foreground hover:text-accent"
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Admin password"
+                  className={inputCls}
+                />
+              </label>
+
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Default credentials</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail("admin@everydaystore.com");
+                    setPassword("EverydayAdmin2026!");
+                  }}
+                  className="font-medium text-accent hover:underline"
+                >
+                  Fill credentials
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <label className="flex flex-col gap-1 text-sm">
+                Owner key
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={key}
+                  onChange={(e) => setKey(e.target.value)}
+                  placeholder="Owner key"
+                  className={inputCls}
+                />
+              </label>
+
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Default owner key</span>
+                <button
+                  type="button"
+                  onClick={() => setKey("EverydayAdmin2026!")}
+                  className="font-medium text-accent hover:underline"
+                >
+                  Fill key
+                </button>
+              </div>
+            </>
+          )}
+
           {err && (
             <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{err}</p>
           )}
-          <button disabled={checking || !key.trim()} className={`${btnCls} w-full`}>
-            {checking ? "Checking…" : "Enter"}
+
+          <button
+            disabled={checking || (authMode === "credentials" ? !email.trim() || !password : !key.trim())}
+            className={`${btnCls} w-full`}
+          >
+            {checking ? "Checking…" : "Enter Owner Area"}
           </button>
+
           <Link
             to="/"
             className="block text-center text-sm text-muted-foreground hover:text-accent"

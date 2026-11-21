@@ -29,6 +29,36 @@ describe("admin foundation", () => {
     await expect(t.query(api.admin.verify, { key: "wrong" })).resolves.toBe(false);
   });
 
+  it("authenticates via admin credentials and ensureAdminAccount", async () => {
+    // 1. Direct env admin credentials
+    const token1 = await t.mutation(api.admin.loginWithCredentials, {
+      email: "admin@everydaystore.com",
+      password: "EverydayAdmin2026!",
+    });
+    expect(typeof token1).toBe("string");
+    expect(await t.query(api.admin.verify, { key: token1 })).toBe(true);
+
+    // 2. Provision admin account in DB
+    const res = await t.mutation(api.admin.ensureAdminAccount, {});
+    expect(res.status).toBe("created");
+
+    // 3. Customer login with created admin account
+    const token2 = await t.mutation(api.admin.loginWithCredentials, {
+      email: "admin@everydaystore.com",
+      password: "EverydayAdmin2026!",
+    });
+    expect(typeof token2).toBe("string");
+    expect(await t.query(api.admin.verify, { key: token2 })).toBe(true);
+
+    // 4. Invalid credentials rejected
+    await expect(
+      t.mutation(api.admin.loginWithCredentials, {
+        email: "admin@everydaystore.com",
+        password: "wrong-password",
+      })
+    ).rejects.toThrow();
+  });
+
   it("suppliers CRUD", async () => {
     const id = await t.mutation(api.suppliers.save, {
       key: KEY,

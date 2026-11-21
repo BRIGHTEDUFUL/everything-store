@@ -8,6 +8,7 @@ export type Customer = {
   phone: string;
   address: string;
   city: string;
+  tags?: string[];
 };
 
 type Ctx = {

@@ -3,7 +3,7 @@ import { mutation, query } from "./_generated/server";
 
 const SESSION_TTL = 30 * 24 * 60 * 60 * 1000; // 30 days
 
-function hashPassword(password: string): string {
+export function hashPassword(password: string): string {
   let hash = 0;
   const salted = `everyday-store-salt-2026::${password}`;
   for (let i = 0; i < salted.length; i++) {
@@ -115,6 +115,7 @@ export const me = query({
       phone: customer.phone,
       address: customer.address,
       city: customer.city,
+      tags: customer.tags ?? [],
     };
   },
 });

@@ -110,10 +110,17 @@ function LoginPage() {
             </button>
           </p>
         </form>
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          <Link to="/" className="underline hover:text-foreground">
-            ← Back to shop
-          </Link>
+        <p className="mt-6 text-center text-sm text-muted-foreground space-y-2">
+          <div>
+            <Link to="/" className="underline hover:text-foreground">
+              ← Back to shop
+            </Link>
+          </div>
+          <div>
+            <Link to="/admin" className="text-xs text-muted-foreground hover:text-accent">
+              Store owner or manager? Access Owner Area →
+            </Link>
+          </div>
         </p>
       </section>
     </Shell>

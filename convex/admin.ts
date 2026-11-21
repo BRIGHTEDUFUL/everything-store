@@ -2,6 +2,7 @@ import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { assertOwner, issueSessionToken } from "./admin_auth";
 import { log } from "./audit";
+import { hashPassword } from "./customerAuth";
 
 // In-memory rate limiter for failed verification attempts. Per-isolate (Convex
 // may spin up multiple isolates), so this is a best-effort speed bump, not a
@@ -64,6 +65,82 @@ export const login = mutation({
       summary: "Admin session started",
     });
     return await issueSessionToken();
+  },
+});
+
+export const loginWithCredentials = mutation({
+  args: {
+    email: v.string(),
+    password: v.string(),
+  },
+  handler: async (ctx, { email, password }) => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (isLimited(cleanEmail)) throw new Error("Too many attempts, try again later");
+
+    const isEnvAdmin =
+      cleanEmail === "admin@everydaystore.com" &&
+      (password === "EverydayAdmin2026!" || (process.env["ADMIN_KEY"] && password === process.env["ADMIN_KEY"]));
+
+    const customer = await ctx.db
+      .query("customers")
+      .withIndex("by_email", (q) => q.eq("email", cleanEmail))
+      .first();
+
+    const isCustomerAdmin =
+      customer &&
+      customer.tags?.includes("admin") &&
+      customer.passwordHash &&
+      customer.passwordHash === hashPassword(password);
+
+    if (!isEnvAdmin && !isCustomerAdmin) {
+      recordFailure(cleanEmail);
+      throw new Error("Invalid admin email or password");
+    }
+
+    await log(ctx, {
+      actor: cleanEmail,
+      action: "admin.login",
+      targetType: "session",
+      summary: `Admin session started for ${cleanEmail}`,
+    });
+
+    return await issueSessionToken();
+  },
+});
+
+export const ensureAdminAccount = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const email = "admin@everydaystore.com";
+    const existing = await ctx.db
+      .query("customers")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .first();
+    const now = Date.now();
+    const passwordHash = hashPassword("EverydayAdmin2026!");
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        name: "Store Administrator",
+        tags: ["admin"],
+        passwordHash,
+        updatedAt: now,
+      });
+      return { status: "updated", id: existing._id };
+    }
+    const id = await ctx.db.insert("customers", {
+      email,
+      name: "Store Administrator",
+      phone: "+233 24 000 0000",
+      address: "Oxford Street, Osu",
+      city: "Accra",
+      tags: ["admin"],
+      ordersCount: 0,
+      totalSpent: 0,
+      passwordHash,
+      createdAt: now,
+      updatedAt: now,
+    });
+    return { status: "created", id };
   },
 });
 

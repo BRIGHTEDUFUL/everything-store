@@ -91,7 +91,7 @@ function Shop() {
   useEffect(() => setVisible(PAGE), [cat, query, sort, inStock, min, max]);
 
   const activeFilters = [
-    cat !== "All" && { label: categories.find((c) => c.slug === cat)?.name ?? cat, clear: () => setCat("All") },
+    cat !== "All" && { label: categories.find((c) => c.slug === cat)?.name ?? cat, clear: () => handleSelectCategory("All") },
     inStock && { label: "In stock", clear: () => setInStock(false) },
     min !== "" && { label: `From ${money(Number(min))}`, clear: () => setMin("") },
     max !== "" && { label: `Up to ${money(Number(max))}`, clear: () => setMax("") },
@@ -204,7 +204,7 @@ function Shop() {
         )}
 
         {list.length === 0 ? (
-          <div className="py-24 text-center"><p className="font-display text-4xl">Nothing matches yet.</p><p className="mt-2 text-muted-foreground">Try a different word or clear your filters.</p><button onClick={() => { setQuery(""); setCat("All"); setInStock(false); setMin(""); setMax(""); }} className="mt-6 rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground">Clear filters</button></div>
+          <div className="py-24 text-center"><p className="font-display text-4xl">Nothing matches yet.</p><p className="mt-2 text-muted-foreground">Try a different word or clear your filters.</p><button onClick={() => { setQuery(""); handleSelectCategory("All"); setInStock(false); setMin(""); setMax(""); }} className="mt-6 rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground">Clear filters</button></div>
         ) : view === "grid" ? (
           <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{list.slice(0, visible).map((p) => <ProductCard key={p.id} p={p} />)}</div>
         ) : (
