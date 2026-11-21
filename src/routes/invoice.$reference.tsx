@@ -8,7 +8,15 @@ import { money } from "@/lib/products";
 import type { Order } from "@/lib/admin-api";
 
 export const Route = createFileRoute("/invoice/$reference")({
-  head: () => ({ meta: [{ title: "Invoice · Everyday" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Invoice · Everyday" },
+    { name: "description", content: "View and print your Everyday order invoice." },
+    { property: "og:title", content: "Invoice · Everyday" },
+    { property: "og:description", content: "View and print your Everyday order invoice." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: InvoicePage,
 });
 

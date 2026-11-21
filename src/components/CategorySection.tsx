@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ArrowRight, Shapes } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCategories } from "@/lib/categories-store";
+import { categoryPhoto } from "@/lib/category-images";
 
 export function CategorySection() {
   const categories = useCategories();
@@ -27,8 +28,8 @@ export function CategorySection() {
             className="group min-w-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           >
             <div className={`relative aspect-[4/3] overflow-hidden rounded-lg ${category.tone ?? "bg-tone-sand"}`}>
-              {category.image ? (
-                <img src={category.image} alt="" loading="lazy" width={1254} height={1254} className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105 motion-reduce:transition-none" />
+              {categoryPhoto(category) ? (
+                <img src={categoryPhoto(category)} alt="" loading="lazy" width={1254} height={1254} className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105 motion-reduce:transition-none" />
               ) : (
                 <div className="grid h-full place-items-center"><Shapes aria-hidden="true" className="h-12 w-12 text-foreground/50" /></div>
               )}
