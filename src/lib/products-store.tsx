@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
 import { products as starter, type Product } from "./products";
+import { resolveProductImage } from "./category-images";
 
 export const CONVEX_URL = import.meta.env['VITE_CONVEX_URL'] || "https://diligent-rat-701.convex.cloud";
 export const listProductsRef = makeFunctionReference<"query", Record<string, never>, Remote[]>("products:list");
@@ -24,14 +25,19 @@ export type Remote = {
   variants?: Product["variants"];
 };
 export function toProduct(r: Remote, i: number): Product {
+  const resolvedImg = resolveProductImage({
+    image: r.image,
+    category: r.category,
+    slug: r.slug,
+  });
   return {
     id: r.slug,
     name: r.name,
     category: r.category,
     categoryId: r.categoryId,
     price: r.price,
-    image: r.image,
-    images: r.images,
+    image: resolvedImg,
+    images: r.images && r.images.length > 0 ? r.images : [resolvedImg],
     blurb: r.blurb,
     stock: r.stock,
     featured: r.featured,
@@ -58,7 +64,16 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         // Keep the bundled asset for catalog items so the swap to Convex data never flashes a re-download.
         setList(merged.map((p) => {
           const base = starter.find((s) => s.id === p.id);
-          return base ? { ...p, image: base.image, tone: base.tone } : p;
+          const resolvedImg = resolveProductImage({
+            image: base?.image ?? p.image,
+            category: p.category,
+            slug: p.id,
+          });
+          return {
+            ...p,
+            image: resolvedImg,
+            tone: base?.tone ?? p.tone,
+          };
         }));
       })
       .catch((e) => console.warn("Convex products unavailable, using starter catalog", e));

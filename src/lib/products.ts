@@ -6,6 +6,14 @@ import bottle from "@/assets/bottle.webp.asset.json";
 import coffee from "@/assets/coffee.webp.asset.json";
 import toy from "@/assets/toy.webp.asset.json";
 import yoga from "@/assets/yoga.webp.asset.json";
+import pets from "@/assets/categories/pets.webp.asset.json";
+import stationery from "@/assets/categories/stationery.webp.asset.json";
+import sports from "@/assets/categories/sports.webp.asset.json";
+import garden from "@/assets/categories/garden.webp.asset.json";
+import books from "@/assets/categories/books.webp.asset.json";
+import accessories from "@/assets/categories/accessories.webp.asset.json";
+import fragrance from "@/assets/categories/fragrance.webp.asset.json";
+import gifts from "@/assets/categories/gifts.webp.asset.json";
 
 export type Variant = {
   label: string;
@@ -44,6 +52,14 @@ export const products: Product[] = [
   { id: "slow-pour", name: "Slow Pour Coffee Set", category: "Kitchen", price: 740, image: coffee.url, tone: "bg-tone-sand", blurb: "Stoneware dripper and carafe for a calm, perfect morning cup." },
   { id: "rainbow-stacker", name: "Rainbow Wooden Stacker", category: "Kids", price: 320, image: toy.url, tone: "bg-tone-blush", blurb: "Six soft-painted beechwood arches for building, balancing and play." },
   { id: "cork-mat", name: "Cork Yoga Mat", category: "Wellness", price: 890, image: yoga.url, tone: "bg-tone-sky", blurb: "Natural cork grip that gets better with sweat. Carry strap included." },
+  { id: "cloud-pet-bed", name: "Cloud Pet Bed", category: "Pets", price: 620, image: pets.url, tone: "bg-tone-sage", blurb: "A soft, rounded bed your pet will happily claim as their own." },
+  { id: "studio-notebook", name: "Studio Notebook", category: "Stationery", price: 180, image: stationery.url, tone: "bg-tone-sand", blurb: "Lay-flat binding and fountain-pen friendly pages for daily thoughts." },
+  { id: "court-tennis-racket", name: "Court Tennis Racket", category: "Sports", price: 1450, image: sports.url, tone: "bg-tone-sky", blurb: "Balanced graphite frame designed for effortless power and touch." },
+  { id: "little-monstera", name: "Little Monstera Plant", category: "Garden", price: 240, image: garden.url, tone: "bg-tone-sage", blurb: "A healthy potted cutting with iconic split leaves, easy to tend." },
+  { id: "design-library", name: "Design Library Set", category: "Books", price: 290, image: books.url, tone: "bg-tone-sand", blurb: "Three clothbound monographs exploring typography, space and form." },
+  { id: "everyday-watch", name: "Everyday Watch", category: "Fashion", price: 890, image: accessories.url, tone: "bg-tone-blush", blurb: "A clean, quiet timepiece that goes with everything." },
+  { id: "amber-evening-oil", name: "Amber Evening Oil", category: "Fragrance", price: 260, image: fragrance.url, tone: "bg-tone-sand", blurb: "Warm amber and soft resin for the end of the day." },
+  { id: "gift-edit-box", name: "The Gift Edit", category: "Gifts", price: 450, image: gifts.url, tone: "bg-tone-blush", blurb: "A little box of good things, ready to give." },
 ];
 export const categories = ["All", ...Array.from(new Set(products.map((p) => p.category)))];
 export const money = (n: number) => `GH₵${n.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

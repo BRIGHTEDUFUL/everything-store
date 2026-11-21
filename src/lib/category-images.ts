@@ -17,7 +17,7 @@ import camping from "@/assets/categories/camping.webp.asset.json";
 import toys from "@/assets/toy.webp.asset.json";
 import yoga from "@/assets/yoga.webp.asset.json";
 
-const categoryImages: Record<string, string> = {
+export const categoryImages: Record<string, string> = {
   pets: pets.url,
   stationery: stationery.url,
   sports: sports.url,
@@ -38,7 +38,32 @@ const categoryImages: Record<string, string> = {
   yoga: yoga.url,
 };
 
+export const productImages: Record<string, string> = {
+  "cloud-pet-bed": pets.url,
+  "studio-notebook": stationery.url,
+  "court-tennis-racket": sports.url,
+  "little-monstera": garden.url,
+  "design-library": books.url,
+  "everyday-watch": accessories.url,
+  "amber-evening-oil": fragrance.url,
+  "gift-edit-box": gifts.url,
+};
+
 // Presentation-only fallbacks never override a category's existing photo.
 export function categoryPhoto(category: { image?: string | undefined; slug: string }) {
   return category.image || categoryImages[category.slug];
+}
+
+export function resolveProductImage(p: {
+  image?: string | undefined;
+  category?: string | undefined;
+  slug?: string | undefined;
+  id?: string | undefined;
+}): string {
+  const slug = (p.slug ?? p.id ?? "").toLowerCase().trim();
+  if (productImages[slug]) return productImages[slug];
+  if (p.image && !p.image.startsWith("data:image/svg")) return p.image;
+  const cat = (p.category ?? "").toLowerCase().trim();
+  if (categoryImages[cat]) return categoryImages[cat];
+  return p.image || "";
 }
