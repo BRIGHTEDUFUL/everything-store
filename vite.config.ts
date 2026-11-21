@@ -7,6 +7,10 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+// Set Lovable preview host for local dev so CDN assets (/ __l5e / assets-v1 / ...) resolve
+process.env.LOVABLE_PREVIEW_HOST =
+  process.env.LOVABLE_PREVIEW_HOST || "da1eaa2a-493a-4d4c-aebf-338b6c36d890.lovableproject.com";
+
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
@@ -14,5 +18,16 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    server: {
+      proxy: {
+        "/__l5e": {
+          target: "https://da1eaa2a-493a-4d4c-aebf-338b6c36d890.lovableproject.com",
+          changeOrigin: true,
+          secure: true,
+        },
+      },
+    },
   },
 });
