@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#24211D" />
+      <stop offset="100%" stop-color="#161412" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FA6B38" />
+      <stop offset="100%" stop-color="#D94E1B" />
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle Base -->
+  <rect width="64" height="64" rx="18" fill="url(#bgGrad)" />
+
+  <!-- Subtle border highlight -->
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="17.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5" />
+
+  <!-- Stylized Monogram "E" -->
+  <path d="M 23 18
+           H 41
+           C 42.5 18 43 19 41.5 20.5
+           L 38 23.5
+           H 27.5
+           V 29
+           H 36.5
+           C 38 29 38.5 30 37 31.5
+           L 34.5 33.5
+           H 27.5
+           V 41
+           H 42.5
+           C 44 41 44.5 42 43 43.5
+           L 39.5 46.5
+           H 21
+           C 19.5 46.5 18.5 45.5 18.5 44
+           V 20.5
+           C 18.5 19 19.5 18 21 18
+           Z"
+        fill="#FAF7F2" />
+
+  <!-- Signature Glowing Terracotta Dot -->
+  <circle cx="47" cy="43.5" r="4.25" fill="url(#accentGrad)" />
+</svg>

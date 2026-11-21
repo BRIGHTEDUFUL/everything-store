@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useCustomerAuth } from "@/lib/customer-auth";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   BarChart3,
   Bell,
@@ -175,9 +176,7 @@ function Admin() {
           className="w-full max-w-sm space-y-5 rounded-3xl bg-card p-8 shadow-xl"
         >
           <div>
-            <h1 className="font-display text-5xl italic leading-none">
-              Everyday<span className="text-accent">.</span>
-            </h1>
+            <BrandLogo size="md" to="/" />
             <p className="mt-2 text-sm text-muted-foreground">Owner area · store management</p>
           </div>
 
@@ -403,9 +402,7 @@ function AdminConsole({ k, logout }: { k: string; logout: () => void }) {
       <header className="border-b border-border bg-card/60 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div className="flex items-center gap-3">
-            <Link to="/" className="font-display text-3xl italic leading-none">
-              Everyday<span className="text-accent">.</span>
-            </Link>
+            <BrandLogo size="sm" to="/" />
             <span className="rounded-full bg-muted px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
               Owner
             </span>

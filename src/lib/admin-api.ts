@@ -12,10 +12,11 @@ const client = new ConvexHttpClient(CONVEX_URL);
 
 // The ConvexHttpClient call signatures are generic rest-tuple types; going
 // through a narrow raw form keeps the helpers' own inference intact.
+// Important: methods must remain bound to `client` so `this.enqueueMutation` works.
 type RawCall = (fn: unknown, args?: Record<string, unknown>) => Promise<unknown>;
-const rawQuery = client.query as unknown as RawCall;
-const rawMutation = client.mutation as unknown as RawCall;
-const rawAction = client.action as unknown as RawCall;
+const rawQuery: RawCall = (fn, args) => client.query(fn as any, args as any);
+const rawMutation: RawCall = (fn, args) => client.mutation(fn as any, args as any);
+const rawAction: RawCall = (fn, args) => client.action(fn as any, args as any);
 
 /**
  * Typed query — the argument object and the return type both come from the

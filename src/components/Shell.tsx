@@ -9,6 +9,7 @@ import { api, m, q } from "@/lib/admin-api";
 import { useCategories } from "@/lib/categories-store";
 import { useProducts } from "@/lib/products-store";
 import { useCustomerAuth } from "@/lib/customer-auth";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function Shell({ children }: { children: ReactNode }) {
   const { ids } = useWishlist();
@@ -89,9 +90,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
       <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-lg">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-          <Link to="/" className="font-display text-3xl italic">
-            Everyday<span className="text-accent">.</span>
-          </Link>
+          <BrandLogo size="sm" to="/" />
           <nav className="hidden items-center gap-8 text-sm md:flex">
             <Link to="/shop" className="hover:text-accent">
               Shop
@@ -228,10 +227,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="mt-24 bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-4">
           <div>
-            <p className="font-display text-5xl italic">
-              Everyday<span className="text-accent">.</span>
-            </p>
-            <p className="mt-3 text-sm text-primary-foreground/90">
+            <BrandLogo size="lg" light to="/" />
+            <p className="mt-4 text-sm text-primary-foreground/90">
               Good things, for every part of life.
             </p>
           </div>
@@ -488,13 +485,9 @@ export function Shell({ children }: { children: ReactNode }) {
         }`}
       >
         <div className="flex items-center justify-between border-b border-border p-5">
-          <Link
-            to="/"
-            onClick={() => setMobileMenuOpen(false)}
-            className="font-display text-3xl italic"
-          >
-            Everyday<span className="text-accent">.</span>
-          </Link>
+          <div onClick={() => setMobileMenuOpen(false)}>
+            <BrandLogo size="sm" to="/" />
+          </div>
           <button onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">
             <X className="h-5 w-5" />
           </button>
