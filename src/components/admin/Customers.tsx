@@ -141,6 +141,41 @@ export default function Customers({ data, k, run }: { data: AdminData; k: string
                             >
                               Edit profile
                             </button>
+                            <button
+                              onClick={() => {
+                                const targetEmail = window.prompt(
+                                  "Merge this customer into another customer. Enter the target customer's email:",
+                                );
+                                if (!targetEmail) return;
+                                const target = data.customers.find(
+                                  (x) =>
+                                    x.email.toLowerCase() === targetEmail.trim().toLowerCase() &&
+                                    x._id !== c._id,
+                                );
+                                if (!target) {
+                                  alert("No matching customer found.");
+                                  return;
+                                }
+                                if (
+                                  !window.confirm(
+                                    `Merge ${c.email} into ${target.email}? This cannot be undone.`,
+                                  )
+                                )
+                                  return;
+                                void run(
+                                  () =>
+                                    m(api.customers.merge, {
+                                      key: k,
+                                      targetId: target._id as any,
+                                      sourceId: c._id as any,
+                                    }),
+                                  "Customers merged",
+                                );
+                              }}
+                              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-accent"
+                            >
+                              Merge into…
+                            </button>
                           </div>
                         </td>
                       </tr>

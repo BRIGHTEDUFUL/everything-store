@@ -31,6 +31,9 @@ export default function Orders({ data, k, run }: { data: AdminData; k: string; r
   const [notes, setNotes] = useState<OrderNote[]>([]);
   const [noteDraft, setNoteDraft] = useState("");
   const [tracking, setTracking] = useState({ trackingNumber: "", carrier: "", shippingNote: "" });
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [refundReason, setRefundReason] = useState("");
+  const [refundRestock, setRefundRestock] = useState(true);
 
   const shown = useMemo(() => {
     const needle = find.trim().toLowerCase();
@@ -497,6 +500,64 @@ export default function Orders({ data, k, run }: { data: AdminData; k: string; r
                 Add note
               </button>
             </div>
+
+            {active.paymentStatus === "paid" && (
+              <div className={`${cardCls} space-y-3 p-4`}>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Refund order
+                </p>
+                {!refundOpen ? (
+                  <button onClick={() => setRefundOpen(true)} className={btnAltCls}>
+                    Refund…
+                  </button>
+                ) : (
+                  <>
+                    <textarea
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                      rows={2}
+                      placeholder="Reason (optional)"
+                      value={refundReason}
+                      onChange={(e) => setRefundReason(e.target.value)}
+                    />
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={refundRestock}
+                        onChange={(e) => setRefundRestock(e.target.checked)}
+                      />
+                      Restock items
+                    </label>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() =>
+                          void run(
+                            () =>
+                              m(api.orders.refund, {
+                                key: k,
+                                reference: active.reference,
+                                ...(refundReason ? { reason: refundReason } : {}),
+                                restock: refundRestock,
+                              }),
+                            "Order refunded",
+                          ).then((ok) => {
+                            if (ok) {
+                              setRefundOpen(false);
+                              setRefundReason("");
+                            }
+                          })
+                        }
+                        className={btnCls}
+                      >
+                        Confirm refund
+                      </button>
+                      <button onClick={() => setRefundOpen(false)} className={btnAltCls}>
+                        Cancel
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
 
             {active.restocked && (
               <p className="text-xs text-muted-foreground">

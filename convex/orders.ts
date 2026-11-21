@@ -231,10 +231,18 @@ export const adminListPaged = query({
   },
   handler: async (ctx, { key, paginationOpts, search, paymentStatus, fulfillmentStatus }) => {
     await assertOwner(key);
-    const result = await ctx.db.query("orders").withIndex("by_createdAt").order("desc").paginate(paginationOpts);
+    const result = await ctx.db
+      .query("orders")
+      .withIndex("by_createdAt")
+      .order("desc")
+      .paginate(paginationOpts);
     const needle = (search ?? "").trim().toLowerCase();
     const filtered = result.page.filter((o) => {
-      if (needle && !`${o.reference} ${o.customer.name} ${o.customer.email}`.toLowerCase().includes(needle)) return false;
+      if (
+        needle &&
+        !`${o.reference} ${o.customer.name} ${o.customer.email}`.toLowerCase().includes(needle)
+      )
+        return false;
       if (paymentStatus && o.paymentStatus !== paymentStatus) return false;
       if (fulfillmentStatus && o.fulfillmentStatus !== fulfillmentStatus) return false;
       return true;
@@ -326,7 +334,12 @@ export const addNote = mutation({
     const order = await ctx.db.get(orderId);
     if (!order) throw new Error("Order not found");
     await ctx.db.insert("orderNotes", { orderId, note, createdAt: Date.now() });
-    await log(ctx, { action: "order.note", targetType: "order", targetId: order.reference, summary: "Added note to order" });
+    await log(ctx, {
+      action: "order.note",
+      targetType: "order",
+      targetId: order.reference,
+      summary: "Added note to order",
+    });
     return null;
   },
 });
@@ -335,7 +348,10 @@ export const notesFor = query({
   args: { key: v.string(), orderId: v.id("orders") },
   handler: async (ctx, { key, orderId }) => {
     await assertOwner(key);
-    return await ctx.db.query("orderNotes").withIndex("by_order", (q) => q.eq("orderId", orderId)).collect();
+    return await ctx.db
+      .query("orderNotes")
+      .withIndex("by_order", (q) => q.eq("orderId", orderId))
+      .collect();
   },
 });
 
@@ -343,15 +359,27 @@ export const bulkSettle = mutation({
   args: {
     key: v.string(),
     references: v.array(v.string()),
-    paymentStatus: v.optional(v.union(v.literal("paid"), v.literal("failed"), v.literal("refunded"))),
-    fulfillmentStatus: v.optional(v.union(v.literal("processing"), v.literal("shipped"), v.literal("delivered"), v.literal("cancelled"))),
+    paymentStatus: v.optional(
+      v.union(v.literal("paid"), v.literal("failed"), v.literal("refunded")),
+    ),
+    fulfillmentStatus: v.optional(
+      v.union(
+        v.literal("processing"),
+        v.literal("shipped"),
+        v.literal("delivered"),
+        v.literal("cancelled"),
+      ),
+    ),
   },
   returns: v.number(),
   handler: async (ctx, { key, references, paymentStatus: ps, fulfillmentStatus: fs }) => {
     await assertOwner(key);
     let done = 0;
     for (const reference of references) {
-      const order = await ctx.db.query("orders").withIndex("by_reference", (q) => q.eq("reference", reference)).unique();
+      const order = await ctx.db
+        .query("orders")
+        .withIndex("by_reference", (q) => q.eq("reference", reference))
+        .unique();
       if (!order) continue;
       const patch: Record<string, unknown> = {};
       if (ps) {
@@ -365,7 +393,11 @@ export const bulkSettle = mutation({
       }
       done += 1;
     }
-    await log(ctx, { action: "order.bulkSettle", targetType: "order", summary: `Bulk updated ${done} orders` });
+    await log(ctx, {
+      action: "order.bulkSettle",
+      targetType: "order",
+      summary: `Bulk updated ${done} orders`,
+    });
     return done;
   },
 });
@@ -381,14 +413,54 @@ export const updateTracking = mutation({
   returns: v.null(),
   handler: async (ctx, { key, reference, trackingNumber, carrier, shippingNote }) => {
     await assertOwner(key);
-    const order = await ctx.db.query("orders").withIndex("by_reference", (q) => q.eq("reference", reference)).unique();
+    const order = await ctx.db
+      .query("orders")
+      .withIndex("by_reference", (q) => q.eq("reference", reference))
+      .unique();
     if (!order) throw new Error("Order not found");
     await ctx.db.patch(order._id, {
       ...(trackingNumber !== undefined ? { trackingNumber } : {}),
       ...(carrier !== undefined ? { carrier } : {}),
       ...(shippingNote !== undefined ? { shippingNote } : {}),
     });
-    await log(ctx, { action: "order.tracking", targetType: "order", targetId: reference, summary: "Updated tracking details" });
+    await log(ctx, {
+      action: "order.tracking",
+      targetType: "order",
+      targetId: reference,
+      summary: "Updated tracking details",
+    });
+    return null;
+  },
+});
+
+export const refund = mutation({
+  args: {
+    key: v.string(),
+    reference: v.string(),
+    reason: v.optional(v.string()),
+    restock: v.boolean(),
+  },
+  returns: v.null(),
+  handler: async (ctx, { key, reference, reason, restock: doRestock }) => {
+    await assertOwner(key);
+    const order = await ctx.db
+      .query("orders")
+      .withIndex("by_reference", (q) => q.eq("reference", reference))
+      .unique();
+    if (!order) throw new Error("Order not found");
+    const patch: Record<string, unknown> = {
+      paymentStatus: "refunded",
+      fulfillmentStatus: "cancelled",
+    };
+    if (reason) patch["returnReason"] = reason;
+    await ctx.db.patch(order._id, patch);
+    if (doRestock && !order.restocked) await restock(ctx, order);
+    await log(ctx, {
+      action: "order.refund",
+      targetType: "order",
+      targetId: reference,
+      summary: `Refunded ${reference}${doRestock ? " (restocked)" : ""}`,
+    });
     return null;
   },
 });

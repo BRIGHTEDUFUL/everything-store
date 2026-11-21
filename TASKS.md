@@ -85,7 +85,7 @@ Rules:
 - [x] **5.2** Best-sellers query.
 - [x] **5.3** Payment-method breakdown.
 - [x] **5.4** Inventory valuation + low-stock exposure report.
-- [ ] **5.5** New **Analytics** tab wired to real data (placeholder exists).
+- [x] **5.5** New **Analytics** tab wired to real data.
 - [x] **5.6** Rewire Dashboard KPIs to server aggregates (30-day window).
 
 ## Phase 6 — Polish, tests, ship
@@ -93,7 +93,7 @@ Rules:
 - [ ] **6.1** `convex-test` suites for every new/changed function.
 - [ ] **6.2** UI tests for new panels (`@testing-library/react`).
 - [ ] **6.3** Accessibility pass (keyboard nav, labels, focus states) on new dialogs/tables.
-- [ ] **6.4** `npm run lint` + `npm test` + `npm run build` green.
+- [x] **6.4** `npm run lint` + `npm test` + `npm run build` green.
 - [ ] **6.5** Update `README.md` / `DEPLOYMENT.md` for new admin features.
 
 ---
