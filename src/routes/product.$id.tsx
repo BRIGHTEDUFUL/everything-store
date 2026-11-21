@@ -46,6 +46,17 @@ function ProductPage() {
   const [qty, setQty] = useState(1);
   const [variant, setVariant] = useState<string | undefined>();
   const [imageIndex, setImageIndex] = useState(0);
+  const [reviews, setReviews] = useState<any[]>([]);
+
+  useEffect(() => {
+    q(api.reviews.listForProduct, { productSlug: p.id })
+      .then((rows: any) => setReviews(rows ?? []))
+      .catch(() => {});
+  }, [p.id]);
+
+  const avgRating = reviews.length
+    ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10
+    : 0;
 
   const chosen = p.variants?.find((v) => v.label === variant);
   const gallery = p.images?.length ? p.images : [p.image];
@@ -81,6 +92,26 @@ function ProductPage() {
           <div className="md:pt-6">
             <Link to="/shop" className="text-sm tracking-widest text-muted-foreground uppercase">{p.category}</Link>
             <h1 className="mt-3 font-display text-5xl leading-none md:text-7xl">{p.name}</h1>
+            <div className="mt-3 flex items-center gap-3">
+              {reviews.length > 0 ? (
+                <a href="#reviews" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground">
+                  <div className="flex gap-0.5 text-accent">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        className={`h-4 w-4 ${star <= Math.round(avgRating) ? "fill-accent text-accent" : "text-muted-foreground/30"}`}
+                      />
+                    ))}
+                  </div>
+                  <span className="font-medium text-foreground">{avgRating}</span>
+                  <span>({reviews.length} {reviews.length === 1 ? "review" : "reviews"})</span>
+                </a>
+              ) : (
+                <a href="#reviews" className="text-xs text-muted-foreground hover:text-foreground">
+                  ★ No reviews yet — be the first to review
+                </a>
+              )}
+            </div>
             <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-xs text-muted-foreground"><Truck className="h-4 w-4 text-accent" /> Free shipping over GH₵500 · 30-day returns</div>
             <div className="mt-6 flex items-end gap-4">
               <p className="tabular text-3xl">{money(price)}</p>
@@ -136,24 +167,22 @@ function ProductPage() {
         </div>
         <h2 className="mt-24 mb-8 font-display text-4xl">You may also like</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{suggestions.map((x) => <ProductCard key={x.id} p={x} />)}</div>
-        <ReviewsSection productSlug={p.id} />
+        <ReviewsSection productSlug={p.id} reviews={reviews} setReviews={setReviews} />
       </div>
     </Shell>
   );
 }
 
-function ReviewsSection({ productSlug }: { productSlug: string }) {
+function ReviewsSection({
+  productSlug,
+  reviews,
+  setReviews,
+}: {
+  productSlug: string;
+  reviews: any[];
+  setReviews: (r: any[]) => void;
+}) {
   const { customer } = useCustomerAuth();
-  const [reviews, setReviews] = useState<
-    Array<{
-      _id: string;
-      customerName: string;
-      customerEmail: string;
-      rating: number;
-      body?: string;
-      createdAt: number;
-    }>
-  >([]);
   const [form, setForm] = useState({
     name: customer?.name ?? "",
     email: customer?.email ?? "",
@@ -235,7 +264,7 @@ function ReviewsSection({ productSlug }: { productSlug: string }) {
     "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary";
 
   return (
-    <section className="mt-24 border-t border-border pt-16">
+    <section id="reviews" className="mt-24 border-t border-border pt-16">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-4xl md:text-5xl">Customer Reviews</h2>

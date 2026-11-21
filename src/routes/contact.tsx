@@ -120,6 +120,21 @@ function Contact() {
           </div>
 
           <aside className="space-y-4">
+            <div className="rounded-[2rem] bg-[#25D366]/10 border border-[#25D366]/30 p-8 text-foreground">
+              <MessageCircle className="mb-5 h-8 w-8 text-[#25D366]" />
+              <p className="font-display text-3xl">Chat on WhatsApp</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Get quick answers to product questions and order help right on WhatsApp.
+              </p>
+              <a
+                href="https://wa.me/233240000000"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-medium text-white shadow-soft transition hover:scale-105"
+              >
+                Chat with us on WhatsApp →
+              </a>
+            </div>
             <div className="rounded-[2rem] bg-accent p-8 text-accent-foreground">
               <Mail className="mb-5 h-8 w-8" />
               <p className="font-display text-3xl">Prefer email?</p>

@@ -4,6 +4,7 @@ import { Shell } from "@/components/Shell";
 import { useCustomerAuth } from "@/lib/customer-auth";
 import { q, api } from "@/lib/admin-api";
 import { money } from "@/lib/products";
+import { resolveProductImage } from "@/lib/category-images";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -105,7 +106,7 @@ function AccountPage() {
               <div className="mt-4 flex flex-wrap gap-3 border-t border-border pt-4">
                 {o.items.map((item: any, i: number) => (
                   <div key={i} className="flex items-center gap-3 text-sm text-muted-foreground">
-                    <img src={item.image} alt="" className="h-12 w-10 rounded-lg object-cover" />
+                    <img src={resolveProductImage({ image: item.image, slug: item.productSlug })} alt="" className="h-12 w-10 rounded-lg object-cover" />
                     <span>
                       {item.name} × {item.qty}
                     </span>

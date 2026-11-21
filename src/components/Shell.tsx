@@ -17,7 +17,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const categories = useCategories();
   const products = useProducts();
   const [banner, setBanner] = useState("Free shipping over GH₵500 · 30-day returns");
-  const [whatsapp, setWhatsapp] = useState("");
+  const [whatsapp, setWhatsapp] = useState(import.meta.env['VITE_WHATSAPP_NUMBER'] || "+233240000000");
   const [email, setEmail] = useState("");
   const [joined, setJoined] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -386,6 +386,12 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          {lines.length > 0 && (
+            <div className="flex items-center gap-2 rounded-xl bg-accent/15 px-3 py-2 text-xs text-accent">
+              <span>⚡</span>
+              <span>Stock is reserved for 15 minutes while in your bag.</span>
+            </div>
+          )}
           {lines.length === 0 && <p className="text-muted-foreground">Your bag is empty.</p>}
           {lines.map((l) => (
             <div key={`${l.id}-${l.variantId ?? "default"}`} className="flex gap-4">
