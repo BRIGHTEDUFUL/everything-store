@@ -17,6 +17,7 @@ export const update = mutation({
     momoMtn: v.optional(v.string()),
     momoTelecel: v.optional(v.string()),
     momoAirteltigo: v.optional(v.string()),
+    whatsapp: v.optional(v.string()),
     bankDetails: v.optional(v.string()),
     codNote: v.optional(v.string()),
     logo: v.optional(v.string()),

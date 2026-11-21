@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowLeft, Truck, Minus, Plus } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { ArrowLeft, Truck, Minus, Plus, Star } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { products, money, variantPrice, variantStock } from "@/lib/products";
@@ -8,6 +8,8 @@ import { useCart } from "@/lib/cart";
 import { ConvexHttpClient } from "convex/browser";
 import { CONVEX_URL, listProductsRef, toProduct, useProducts } from "@/lib/products-store";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { api, m, q } from "@/lib/admin-api";
+import { useCustomerAuth } from "@/lib/customer-auth";
 
 export const Route = createFileRoute("/product/$id")({
   loader: async ({ params }) => {
@@ -27,6 +29,12 @@ export const Route = createFileRoute("/product/$id")({
     { name: "description", content: loaderData?.blurb ?? "Shop at Everyday." },
     { property: "og:title", content: loaderData?.name ?? "Everyday" },
     { property: "og:description", content: loaderData?.blurb ?? "Shop at Everyday." },
+    ...(loaderData?.image
+      ? [
+          { property: "og:image", content: loaderData.image },
+          { name: "twitter:image", content: loaderData.image },
+        ]
+      : []),
   ] }),
   component: ProductPage,
 });
@@ -128,7 +136,203 @@ function ProductPage() {
         </div>
         <h2 className="mt-24 mb-8 font-display text-4xl">You may also like</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{suggestions.map((x) => <ProductCard key={x.id} p={x} />)}</div>
+        <ReviewsSection productSlug={p.id} />
       </div>
     </Shell>
+  );
+}
+
+function ReviewsSection({ productSlug }: { productSlug: string }) {
+  const { customer } = useCustomerAuth();
+  const [reviews, setReviews] = useState<
+    Array<{
+      _id: string;
+      customerName: string;
+      customerEmail: string;
+      rating: number;
+      body?: string;
+      createdAt: number;
+    }>
+  >([]);
+  const [form, setForm] = useState({
+    name: customer?.name ?? "",
+    email: customer?.email ?? "",
+    rating: 5,
+    body: "",
+  });
+  const [hovered, setHovered] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (customer) {
+      setForm((f) => ({
+        ...f,
+        name: f.name || customer.name,
+        email: f.email || customer.email,
+      }));
+    }
+  }, [customer]);
+
+  useEffect(() => {
+    q(api.reviews.listForProduct, { productSlug })
+      .then((rows: any) => setReviews(rows ?? []))
+      .catch(() => {});
+  }, [productSlug]);
+
+  const avg = reviews.length
+    ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10
+    : 0;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await m(api.reviews.submit, {
+        productSlug,
+        customerName: form.name.trim(),
+        customerEmail: form.email.trim(),
+        rating: form.rating,
+        body: form.body.trim() || undefined,
+      });
+      setDone(true);
+      const updated: any = await q(api.reviews.listForProduct, { productSlug });
+      setReviews(updated ?? []);
+    } catch (err) {
+      setError((err as Error).message ?? "Could not submit review.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const Stars = ({ value, interactive = false }: { value: number; interactive?: boolean }) => (
+    <div className="flex gap-1" role={interactive ? "radiogroup" : undefined} aria-label="Rating">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type={interactive ? "button" : undefined}
+          aria-label={interactive ? `${n} star${n > 1 ? "s" : ""}` : undefined}
+          onClick={interactive ? () => setForm((f) => ({ ...f, rating: n })) : undefined}
+          onMouseEnter={interactive ? () => setHovered(n) : undefined}
+          onMouseLeave={interactive ? () => setHovered(0) : undefined}
+          className={interactive ? "cursor-pointer p-0.5" : "cursor-default pointer-events-none"}
+        >
+          <Star
+            className={`h-5 w-5 transition ${
+              n <= (interactive ? hovered || value : value)
+                ? "fill-accent text-accent"
+                : "text-muted-foreground/30"
+            }`}
+          />
+        </button>
+      ))}
+    </div>
+  );
+
+  const inputCls =
+    "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary";
+
+  return (
+    <section className="mt-24 border-t border-border pt-16">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-4xl md:text-5xl">Customer Reviews</h2>
+          {reviews.length > 0 && (
+            <div className="mt-3 flex items-center gap-3">
+              <Stars value={Math.round(avg)} />
+              <span className="text-sm font-medium">
+                {avg} out of 5 · {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-4">
+          {reviews.length === 0 ? (
+            <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
+              <p className="text-muted-foreground">No reviews yet. Be the first to share your thoughts!</p>
+            </div>
+          ) : (
+            reviews.map((r) => (
+              <div key={r._id} className="rounded-3xl bg-card p-6 shadow-soft">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="font-medium">{r.customerName}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(r.createdAt).toLocaleDateString("en-GH", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </p>
+                  </div>
+                  <Stars value={r.rating} />
+                </div>
+                {r.body && <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{r.body}</p>}
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="h-fit rounded-3xl bg-card p-6 shadow-soft">
+          {done ? (
+            <div className="py-10 text-center">
+              <p className="font-display text-3xl">
+                Thank you! <em className="text-accent">✓</em>
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">Your review has been submitted.</p>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="space-y-4">
+              <h3 className="font-display text-2xl">Leave a review</h3>
+              <div>
+                <p className="mb-2 text-sm font-medium">Rating</p>
+                <Stars value={form.rating} interactive />
+              </div>
+              <label className="block text-sm">
+                Your name
+                <input
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                  className={inputCls}
+                />
+              </label>
+              <label className="block text-sm">
+                Your email (private)
+                <input
+                  required
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                  className={inputCls}
+                />
+              </label>
+              <label className="block text-sm">
+                Your review (optional)
+                <textarea
+                  rows={4}
+                  value={form.body}
+                  onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
+                  className={inputCls}
+                  placeholder="What did you think of the product?"
+                />
+              </label>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              <button
+                disabled={busy}
+                className="w-full rounded-full bg-primary py-3 text-sm text-primary-foreground transition hover:bg-accent hover:text-accent-foreground disabled:opacity-40"
+              >
+                {busy ? "Submitting…" : "Submit review"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

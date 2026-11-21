@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import { CartProvider } from "../lib/cart";
 import { ProductsProvider } from "../lib/products-store";
 import { WishlistProvider } from "../lib/wishlist";
+import { CustomerAuthProvider } from "../lib/customer-auth";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
@@ -128,10 +129,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <CategoriesProvider><ProductsProvider><CartProvider><WishlistProvider>
-        <Outlet />
-        <Toaster position="bottom-right" />
-      </WishlistProvider></CartProvider></ProductsProvider></CategoriesProvider>
+      <CustomerAuthProvider>
+        <CategoriesProvider><ProductsProvider><CartProvider><WishlistProvider>
+          <Outlet />
+          <Toaster position="bottom-right" />
+        </WishlistProvider></CartProvider></ProductsProvider></CategoriesProvider>
+      </CustomerAuthProvider>
     </QueryClientProvider>
   );
 }

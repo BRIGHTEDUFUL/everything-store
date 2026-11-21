@@ -3,6 +3,7 @@ import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { useProducts } from "@/lib/products-store";
 import { useWishlist } from "@/lib/wishlist";
+import headphones from "@/assets/headphones.webp.asset.json";
 
 export const Route = createFileRoute("/wishlist")({
   head: () => ({ meta: [
@@ -12,6 +13,8 @@ export const Route = createFileRoute("/wishlist")({
     { property: "og:description", content: "Saved favourites at Everyday." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    { property: "og:image", content: headphones.url },
+    { name: "twitter:image", content: headphones.url },
   ] }),
   component: Wishlist,
 });

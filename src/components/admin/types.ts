@@ -145,6 +145,7 @@ export type SettingsFull = {
   momoMtn?: string | undefined;
   momoTelecel?: string | undefined;
   momoAirteltigo?: string | undefined;
+  whatsapp?: string | undefined;
   bankDetails?: string | undefined;
   codNote?: string | undefined;
   logo?: string | undefined;
@@ -187,6 +188,7 @@ export const defaultSettings: SettingsFull = {
   momoMtn: "",
   momoTelecel: "",
   momoAirteltigo: "",
+  whatsapp: "",
   bankDetails: "",
   codNote: "",
   logo: "",

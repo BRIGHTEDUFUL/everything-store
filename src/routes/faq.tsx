@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/Shell";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import headphones from "@/assets/headphones.webp.asset.json";
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
@@ -11,6 +12,8 @@ export const Route = createFileRoute("/faq")({
       { title: "FAQ — Everyday" },
       { name: "description", content: "Answers about ordering, payments, delivery and returns at Everyday." },
       { property: "og:title", content: "FAQ — Everyday" },
+      { property: "og:image", content: headphones.url },
+      { name: "twitter:image", content: headphones.url },
     ],
   }),
   component: Faq,

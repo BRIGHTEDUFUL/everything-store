@@ -94,6 +94,7 @@ export default defineSchema({
     tags: v.optional(v.array(v.string())),
     ordersCount: v.number(),
     totalSpent: v.number(),
+    passwordHash: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_email", ["email"]),
@@ -169,6 +170,7 @@ export default defineSchema({
     momoMtn: v.optional(v.string()),
     momoTelecel: v.optional(v.string()),
     momoAirteltigo: v.optional(v.string()),
+    whatsapp: v.optional(v.string()),
     bankDetails: v.optional(v.string()),
     codNote: v.optional(v.string()),
     logo: v.optional(v.string()),
@@ -232,4 +234,33 @@ export default defineSchema({
     detail: v.optional(v.string()),
     at: v.number(),
   }).index("by_at", ["at"]),
+  reviews: defineTable({
+    productSlug: v.string(),
+    customerName: v.string(),
+    customerEmail: v.string(),
+    rating: v.number(), // 1-5
+    body: v.optional(v.string()),
+    approved: v.optional(v.boolean()), // undefined = pending, true = approved, false = rejected
+    createdAt: v.number(),
+  })
+    .index("by_productSlug", ["productSlug"])
+    .index("by_createdAt", ["createdAt"]),
+  reservations: defineTable({
+    sessionId: v.string(),
+    productSlug: v.string(),
+    variantLabel: v.optional(v.string()),
+    qty: v.number(),
+    expiresAt: v.number(),
+  })
+    .index("by_session", ["sessionId"])
+    .index("by_productSlug", ["productSlug"])
+    .index("by_expiresAt", ["expiresAt"]),
+  customerSessions: defineTable({
+    customerId: v.id("customers"),
+    token: v.string(),
+    expiresAt: v.number(),
+    createdAt: v.number(),
+  })
+    .index("by_token", ["token"])
+    .index("by_customer", ["customerId"]),
 });

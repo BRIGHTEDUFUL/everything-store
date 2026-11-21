@@ -212,6 +212,15 @@ export default function Settings({ k, run }: { k: string; run: Run }) {
                 className={inputCls}
               />
             </label>
+            <label className={labelCls}>
+              WhatsApp support number (e.g. 233...)
+              <input
+                value={s.whatsapp ?? ""}
+                onChange={(e) => set("whatsapp", e.target.value)}
+                className={inputCls}
+                placeholder="233200000000"
+              />
+            </label>
           </div>
           <label className={labelCls}>
             Bank details (account name, number, bank)

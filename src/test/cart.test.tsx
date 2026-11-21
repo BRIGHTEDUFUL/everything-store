@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // The cart caps quantities using each product's `stock`. Provide a small,
 // deterministic catalogue so the cap logic can be exercised without the network.
 vi.mock("@/lib/products-store", () => ({
+  CONVEX_URL: "https://mock.convex.cloud",
   useProducts: () => [
     { id: "capped", name: "Capped", category: "Tech", price: 100, image: "", tone: "", blurb: "", stock: 2 },
     { id: "unlimited", name: "Unlimited", category: "Home", price: 250, image: "", tone: "", blurb: "" },

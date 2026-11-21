@@ -4,6 +4,7 @@ import { ArrowRight, Truck, RotateCcw, ShieldCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { CategorySection } from "@/components/CategorySection";
+import headphones from "@/assets/headphones.webp.asset.json";
 
 import { useProducts } from "@/lib/products-store";
 
@@ -15,6 +16,8 @@ export const Route = createFileRoute("/")({
     { name: "twitter:card", content: "summary_large_image" },
     { property: "og:title", content: "Everyday — Shop good things" },
     { property: "og:description", content: "Tech, home, fashion and beauty, thoughtfully chosen." },
+    { property: "og:image", content: headphones.url },
+    { name: "twitter:image", content: headphones.url },
   ] }),
   component: Index,
 });

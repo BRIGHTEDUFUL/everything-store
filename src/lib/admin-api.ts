@@ -79,6 +79,7 @@ export type Settings = {
   momoMtn?: string;
   momoTelecel?: string;
   momoAirteltigo?: string;
+  whatsapp?: string;
   bankDetails?: string;
   codNote?: string;
   logo?: string;

@@ -7,6 +7,7 @@ import { useProducts } from "@/lib/products-store";
 import { useCategories } from "@/lib/categories-store";
 import { money, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
+import headphones from "@/assets/headphones.webp.asset.json";
 
 export const Route = createFileRoute("/shop")({
   head: () => ({
@@ -17,6 +18,8 @@ export const Route = createFileRoute("/shop")({
       { title: "Shop everything — Everyday" },
       { name: "description", content: "Browse every category at Everyday — tech, home, fashion, beauty and more." },
       { property: "og:title", content: "Shop everything — Everyday" },
+      { property: "og:image", content: headphones.url },
+      { name: "twitter:image", content: headphones.url },
     ],
   }),
   component: Shop,

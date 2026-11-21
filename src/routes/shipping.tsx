@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Truck, RotateCcw, PackageCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
+import headphones from "@/assets/headphones.webp.asset.json";
 
 export const Route = createFileRoute("/shipping")({
   head: () => ({
@@ -11,6 +12,8 @@ export const Route = createFileRoute("/shipping")({
       { title: "Shipping & returns — Everyday" },
       { name: "description", content: "Free shipping over GH₵500, 30-day returns, and how delivery works at Everyday." },
       { property: "og:title", content: "Shipping & returns — Everyday" },
+      { property: "og:image", content: headphones.url },
+      { name: "twitter:image", content: headphones.url },
     ],
   }),
   component: Shipping,

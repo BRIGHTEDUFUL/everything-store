@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { useProducts } from "@/lib/products-store";
 import { useCategories, type Category } from "@/lib/categories-store";
 import { categoryPhoto } from "@/lib/category-images";
+import headphones from "@/assets/headphones.webp.asset.json";
 
 export const Route = createFileRoute("/category/$slug")({
   head: ({ params }) => ({
@@ -14,6 +15,8 @@ export const Route = createFileRoute("/category/$slug")({
       { property: "og:description", content: `Shop ${params.slug.replace(/-/g, " ")} at Everyday.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: headphones.url },
+      { name: "twitter:image", content: headphones.url },
       { title: `${params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} — Everyday` },
       { name: "description", content: `Shop ${params.slug.replace(/-/g, " ")} at Everyday.` },
     ],

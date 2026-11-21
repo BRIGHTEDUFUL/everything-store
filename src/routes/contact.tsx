@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Mail, MessageCircle } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { api, m } from "@/lib/admin-api";
+import headphones from "@/assets/headphones.webp.asset.json";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -16,6 +17,8 @@ export const Route = createFileRoute("/contact")({
         content: "Questions about an order, a product or payments? We'd love to hear from you.",
       },
       { property: "og:title", content: "Contact — Everyday" },
+      { property: "og:image", content: headphones.url },
+      { name: "twitter:image", content: headphones.url },
     ],
   }),
   component: Contact,

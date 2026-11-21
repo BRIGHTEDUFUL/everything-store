@@ -3,6 +3,16 @@ import { toast } from "sonner";
 import type { Product, Variant } from "./products";
 import { variantPrice, variantStock } from "./products";
 import { useProducts } from "./products-store";
+import { api, m } from "./admin-api";
+
+function getSessionId(): string {
+  let s = localStorage.getItem("cart-session");
+  if (!s) {
+    s = `cs_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    localStorage.setItem("cart-session", s);
+  }
+  return s;
+}
 
 type Line = { id: string; qty: number; variantId?: string | undefined; variantLabel?: string | undefined };
 type FullLine = Line & { product: Product; unitPrice: number };
@@ -48,11 +58,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ? l.map((x) => (x === existing ? { ...x, qty: x.qty + qty } : x))
         : [...l, { id, qty, variantId, variantLabel: variant?.label }];
     });
+    try {
+      const sessionId = getSessionId();
+      void m(api.reservations.reserve, {
+        sessionId,
+        productSlug: id,
+        variantLabel: variantId,
+        qty: next,
+      }).catch(() => {});
+    } catch {}
     if (product) toast.success(`${product.name}${variant ? ` · ${variant.label}` : ""} added to your bag`);
     setOpen(true);
   };
 
-  const setQty = (id: string, q: number, variantId?: string) =>
+  const setQty = (id: string, q: number, variantId?: string) => {
+    try {
+      const sessionId = getSessionId();
+      void m(api.reservations.reserve, {
+        sessionId,
+        productSlug: id,
+        variantLabel: variantId,
+        qty: Math.max(0, Math.min(q, capFor(id, variantId))),
+      }).catch(() => {});
+    } catch {}
     setLines((l) =>
       l.flatMap((x) => {
         if (keyOf(x.id, x.variantId) !== keyOf(id, variantId)) return [x];
@@ -60,8 +88,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return [{ ...x, qty: Math.min(q, capFor(id, variantId)) }];
       })
     );
+  };
 
-  const clear = () => setLines([]);
+  const clear = () => {
+    try {
+      const sessionId = getSessionId();
+      void m(api.reservations.release, { sessionId }).catch(() => {});
+    } catch {}
+    setLines([]);
+  };
 
   const full: FullLine[] = lines.flatMap((l) => {
     const product = products.find((p) => p.id === l.id);

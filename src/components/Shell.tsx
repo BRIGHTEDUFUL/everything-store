@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ShoppingBag, X, Minus, Plus, Heart, Search } from "lucide-react";
+import { ShoppingBag, X, Minus, Plus, Heart, Search, UserCircle, Menu } from "lucide-react";
 import { useWishlist } from "@/lib/wishlist";
 import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart";
@@ -8,22 +8,29 @@ import { useEffect, useState } from "react";
 import { api, m, q } from "@/lib/admin-api";
 import { useCategories } from "@/lib/categories-store";
 import { useProducts } from "@/lib/products-store";
+import { useCustomerAuth } from "@/lib/customer-auth";
 
 export function Shell({ children }: { children: ReactNode }) {
   const { ids } = useWishlist();
+  const { customer } = useCustomerAuth();
   const navigate = useNavigate();
   const categories = useCategories();
   const products = useProducts();
   const [banner, setBanner] = useState("Free shipping over GH₵500 · 30-day returns");
+  const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
   const [joined, setJoined] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
   useEffect(() => {
     q(api.settings.get, {})
       .then((r) => {
-        if (r) setBanner(r.open ? r.announcement || r.banner : "The shop is closed right now");
+        if (r) {
+          setBanner(r.open ? r.announcement || r.banner : "The shop is closed right now");
+          if (r.whatsapp) setWhatsapp(r.whatsapp);
+        }
       })
       .catch(() => {});
   }, []);
@@ -85,6 +92,13 @@ export function Shell({ children }: { children: ReactNode }) {
               <Search className="h-4 w-4" />
             </button>
             <Link
+              to={customer ? "/account" : "/login"}
+              aria-label={customer ? "My account" : "Sign in"}
+              className="grid h-10 w-10 place-items-center rounded-full border border-border transition hover:border-primary"
+            >
+              <UserCircle className="h-4 w-4" />
+            </Link>
+            <Link
               to="/wishlist"
               aria-label="Wishlist"
               className="relative grid h-10 w-10 place-items-center rounded-full border border-border transition hover:border-primary"
@@ -107,6 +121,13 @@ export function Shell({ children }: { children: ReactNode }) {
                   {count}
                 </span>
               )}
+            </button>
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+              className="grid h-10 w-10 place-items-center rounded-full border border-border transition hover:border-primary md:hidden"
+            >
+              <Menu className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -205,32 +226,97 @@ export function Shell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </div>
-          <form
-            className="flex gap-2"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (!email.trim()) return;
-              try {
-                await m(api.leads.subscribe, { email });
-                setJoined(true);
-              } catch {
-                /* ignore */
-              }
-            }}
-          >
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Your email"
-              aria-label="Your email"
-              className="min-w-0 flex-1 rounded-full bg-primary-foreground/10 px-4 py-3 text-sm outline-none placeholder:text-primary-foreground/80"
-            />
-            <button className="rounded-full bg-accent px-5 text-sm text-accent-foreground">
-              {joined ? "Joined ✓" : "Join"}
-            </button>
-          </form>
+          <div className="space-y-4">
+            <p className="text-xs font-semibold tracking-wider uppercase opacity-80">Newsletter</p>
+            <form
+              className="flex gap-2"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!email.trim()) return;
+                try {
+                  await m(api.leads.subscribe, { email });
+                  setJoined(true);
+                } catch {
+                  /* ignore */
+                }
+              }}
+            >
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Your email"
+                aria-label="Your email"
+                className="min-w-0 flex-1 rounded-full bg-primary-foreground/10 px-4 py-3 text-sm outline-none placeholder:text-primary-foreground/80"
+              />
+              <button className="rounded-full bg-accent px-5 text-sm text-accent-foreground">
+                {joined ? "Joined ✓" : "Join"}
+              </button>
+            </form>
+            <div className="pt-2">
+              <p className="text-xs font-semibold tracking-wider uppercase opacity-80 mb-2">Connect with us</p>
+              <div className="flex flex-wrap items-center gap-3">
+                {whatsapp && (
+                  <a
+                    href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="WhatsApp"
+                    className="grid h-9 w-9 place-items-center rounded-full bg-primary-foreground/15 text-primary-foreground transition hover:bg-[#25D366] hover:text-white"
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                    </svg>
+                  </a>
+                )}
+                <a
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-primary-foreground/15 text-primary-foreground transition hover:bg-accent hover:text-accent-foreground"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                </a>
+                <a
+                  href="https://tiktok.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="TikTok"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-primary-foreground/15 text-primary-foreground transition hover:bg-accent hover:text-accent-foreground"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.11V9.32a6.34 6.34 0 0 0-.86-.06 6.34 6.34 0 1 0 6.34 6.34V8.71a8.22 8.22 0 0 0 4.81 1.54V6.78a4.84 4.84 0 0 1-1.04-.09z"/>
+                  </svg>
+                </a>
+                <a
+                  href="https://facebook.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-primary-foreground/15 text-primary-foreground transition hover:bg-accent hover:text-accent-foreground"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://x.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="X (Twitter)"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-primary-foreground/15 text-primary-foreground transition hover:bg-accent hover:text-accent-foreground"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </footer>
 
@@ -344,6 +430,111 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
         </div>
       </aside>
+
+      {/* Mobile navigation drawer */}
+      <div
+        className={`fixed inset-0 z-40 bg-foreground/40 transition-opacity md:hidden ${
+          mobileMenuOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
+      <aside
+        className={`fixed left-0 top-0 z-50 flex h-full w-4/5 max-w-sm flex-col bg-card transition-all duration-300 md:hidden ${
+          mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full invisible"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-border p-5">
+          <Link
+            to="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className="font-display text-3xl italic"
+          >
+            Everyday<span className="text-accent">.</span>
+          </Link>
+          <button onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="flex-1 space-y-2 overflow-y-auto p-5">
+          <Link
+            to="/shop"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-muted"
+          >
+            Shop All
+          </Link>
+          <Link
+            to={customer ? "/account" : "/login"}
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-muted"
+          >
+            {customer ? "My Account" : "Sign In / Register"}
+          </Link>
+          <Link
+            to="/wishlist"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-muted"
+          >
+            Saved Items ({ids.length})
+          </Link>
+          <Link
+            to="/shipping"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-muted"
+          >
+            Shipping & Returns
+          </Link>
+          <Link
+            to="/contact"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-muted"
+          >
+            Contact Support
+          </Link>
+          <Link
+            to="/faq"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-muted"
+          >
+            FAQ
+          </Link>
+
+          <div className="border-t border-border pt-4 mt-4">
+            <p className="px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+              Browse Categories
+            </p>
+            {categories
+              .filter((c) => !c.parentId)
+              .slice(0, 8)
+              .map((c) => (
+                <Link
+                  key={c._id}
+                  to="/category/$slug"
+                  params={{ slug: c.slug }}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block rounded-lg px-4 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  {c.name}
+                </Link>
+              ))}
+          </div>
+        </div>
+      </aside>
+
+      {/* Floating WhatsApp button */}
+      {whatsapp ? (
+        <a
+          href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat with us on WhatsApp"
+          className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition-all duration-300 hover:scale-110 hover:shadow-2xl"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" className="h-7 w-7">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg>
+        </a>
+      ) : null}
     </div>
   );
 }
