@@ -426,4 +426,27 @@ describe("orders.create with variants and tax", () => {
       totalSpent: result.total,
     });
   });
+
+  it("looks up an order by reference and optional email", async () => {
+    const created = await t.mutation(api.orders.create, {
+      items: [{ slug: "widget", qty: 1 }],
+      paymentMethod: "cod",
+      customer,
+    });
+
+    const foundByRef = await t.query(api.orders.lookup, { reference: created.reference });
+    expect(foundByRef?.reference).toBe(created.reference);
+
+    const foundWithEmail = await t.query(api.orders.lookup, {
+      reference: created.reference.toLowerCase(),
+      email: customer.email,
+    });
+    expect(foundWithEmail?.reference).toBe(created.reference);
+
+    const wrongEmail = await t.query(api.orders.lookup, {
+      reference: created.reference,
+      email: "other@example.com",
+    });
+    expect(wrongEmail).toBeNull();
+  });
 });

@@ -46,7 +46,15 @@ const faqs = [
   },
   {
     q: "How do I track my order?",
-    a: "Your confirmation page shows your order reference and current status. You can revisit that page any time using the link in your confirmation, or contact us with your reference.",
+    a: (
+      <span>
+        Your confirmation page shows your order reference and current status. You can revisit that page any time, look up live status on our{" "}
+        <Link to="/track" className="underline font-medium text-foreground hover:text-accent">
+          Track Order page
+        </Link>
+        , or contact us with your reference.
+      </span>
+    ),
   },
   {
     q: "Can I change or cancel my order?",

@@ -257,6 +257,28 @@ export const getByReference = query({
       .unique(),
 });
 
+export const lookup = query({
+  args: {
+    reference: v.string(),
+    email: v.optional(v.string()),
+  },
+  returns: v.union(orderValidator, v.null()),
+  handler: async (ctx, { reference, email }) => {
+    const cleanRef = reference.trim().toUpperCase();
+    const order = await ctx.db
+      .query("orders")
+      .withIndex("by_reference", (q) => q.eq("reference", cleanRef))
+      .unique();
+    if (!order) return null;
+    if (email && email.trim()) {
+      if (order.customer.email.trim().toLowerCase() !== email.trim().toLowerCase()) {
+        return null;
+      }
+    }
+    return order;
+  },
+});
+
 export const adminList = query({
   args: { key: v.string() },
   returns: v.array(orderValidator),

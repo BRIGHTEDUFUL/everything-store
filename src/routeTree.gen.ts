@@ -18,6 +18,7 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as TrackRouteImport } from './routes/track'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as InvoiceReferenceRouteImport } from './routes/invoice.$reference'
@@ -69,6 +70,11 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackRoute = TrackRouteImport.update({
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WishlistRoute = WishlistRouteImport.update({
   id: '/wishlist',
   path: '/wishlist',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/shipping': typeof ShippingRoute
   '/shop': typeof ShopRoute
+  '/track': typeof TrackRoute
   '/wishlist': typeof WishlistRoute
   '/category/$slug': typeof CategorySlugRoute
   '/invoice/$reference': typeof InvoiceReferenceRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/shipping': typeof ShippingRoute
   '/shop': typeof ShopRoute
+  '/track': typeof TrackRoute
   '/wishlist': typeof WishlistRoute
   '/category/$slug': typeof CategorySlugRoute
   '/invoice/$reference': typeof InvoiceReferenceRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/shipping': typeof ShippingRoute
   '/shop': typeof ShopRoute
+  '/track': typeof TrackRoute
   '/wishlist': typeof WishlistRoute
   '/category/$slug': typeof CategorySlugRoute
   '/invoice/$reference': typeof InvoiceReferenceRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/shipping'
     | '/shop'
+    | '/track'
     | '/wishlist'
     | '/category/$slug'
     | '/invoice/$reference'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/shipping'
     | '/shop'
+    | '/track'
     | '/wishlist'
     | '/category/$slug'
     | '/invoice/$reference'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/shipping'
     | '/shop'
+    | '/track'
     | '/wishlist'
     | '/category/$slug'
     | '/invoice/$reference'
@@ -205,6 +217,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ShippingRoute: typeof ShippingRoute
   ShopRoute: typeof ShopRoute
+  TrackRoute: typeof TrackRoute
   WishlistRoute: typeof WishlistRoute
   CategorySlugRoute: typeof CategorySlugRoute
   InvoiceReferenceRoute: typeof InvoiceReferenceRoute
@@ -277,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track': {
+      id: '/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wishlist': {
       id: '/wishlist'
       path: '/wishlist'
@@ -325,6 +345,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ShippingRoute: ShippingRoute,
   ShopRoute: ShopRoute,
+  TrackRoute: TrackRoute,
   WishlistRoute: WishlistRoute,
   CategorySlugRoute: CategorySlugRoute,
   InvoiceReferenceRoute: InvoiceReferenceRoute,

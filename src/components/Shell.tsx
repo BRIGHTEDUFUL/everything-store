@@ -239,6 +239,9 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link to="/shop" className="block hover:text-accent">
               Shop all
             </Link>
+            <Link to="/track" className="block hover:text-accent">
+              Track order
+            </Link>
             <Link to="/shipping" className="block hover:text-accent">
               Shipping & returns
             </Link>
@@ -503,6 +506,13 @@ export function Shell({ children }: { children: ReactNode }) {
             className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-muted"
           >
             Shop All
+          </Link>
+          <Link
+            to="/track"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-4 py-3 text-lg font-medium hover:bg-muted"
+          >
+            Track Order
           </Link>
           <Link
             to={customer ? "/account" : "/login"}

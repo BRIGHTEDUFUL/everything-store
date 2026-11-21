@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { Copy, Printer, Search, MessageCircle, CheckCircle2 } from "lucide-react";
+import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
 import { money } from "@/lib/products";
 import { act, api, q, type Order, type Settings } from "@/lib/admin-api";
 import { methodLabel, paymentDetails } from "@/lib/payment-info";
+import { resolveProductImage } from "@/lib/category-images";
 
 export const Route = createFileRoute("/order/$id")({
   head: () => ({
@@ -112,6 +115,42 @@ function OrderPage() {
           Keep it handy — you'll use it for any questions about this order.
         </p>
 
+        {/* Action Toolbar */}
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard.writeText(window.location.href);
+              toast.success("Order link copied to clipboard!");
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium transition hover:border-primary"
+          >
+            <Copy className="h-3.5 w-3.5" /> Copy Link
+          </button>
+          <Link
+            to="/track"
+            search={{ ref: order.reference }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium transition hover:border-primary"
+          >
+            <Search className="h-3.5 w-3.5" /> Track Status
+          </Link>
+          <Link
+            to="/invoice/$reference"
+            params={{ reference: order.reference }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium transition hover:border-primary"
+          >
+            <Printer className="h-3.5 w-3.5" /> View Invoice
+          </Link>
+          <a
+            href={`https://wa.me/233240000000?text=${encodeURIComponent(`Hi Everyday, I have a question about my order ${order.reference}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 text-xs font-medium text-white transition hover:opacity-90"
+          >
+            <MessageCircle className="h-3.5 w-3.5" /> WhatsApp Support
+          </a>
+        </div>
+
         {order.paymentStatus === "pending" && (
           <div className="mt-8 rounded-3xl border border-amber-300 bg-amber-50 p-6 text-sm">
             <h2 className="font-display text-2xl text-amber-900">Complete your payment</h2>
@@ -138,7 +177,7 @@ function OrderPage() {
           <div className="space-y-4">
             {order.items.map((item) => (
               <div key={item.slug} className="flex gap-4">
-                <img src={item.image} alt="" className="h-20 w-16 rounded-xl object-cover" />
+                <img src={resolveProductImage({ image: item.image, slug: item.slug })} alt="" className="h-20 w-16 rounded-xl object-cover" />
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{item.name}</p>
                   <p className="text-muted-foreground">
