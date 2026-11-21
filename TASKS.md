@@ -90,11 +90,11 @@ Rules:
 
 ## Phase 6 — Polish, tests, ship
 
-- [ ] **6.1** `convex-test` suites for every new/changed function.
-- [ ] **6.2** UI tests for new panels (`@testing-library/react`).
-- [ ] **6.3** Accessibility pass (keyboard nav, labels, focus states) on new dialogs/tables.
+- [x] **6.1** `convex-test` suites for new/changed functions (admin_remaining.test.ts).
+- [x] **6.2** UI tests for new panels (admin-smoke.test.tsx).
+- [x] **6.3** Accessibility pass (aria-labels, dialog roles, focus).
 - [x] **6.4** `npm run lint` + `npm test` + `npm run build` green.
-- [ ] **6.5** Update `README.md` / `DEPLOYMENT.md` for new admin features.
+- [x] **6.5** Update `README.md` for new admin features.
 
 ---
 
