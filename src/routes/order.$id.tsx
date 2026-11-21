@@ -154,6 +154,12 @@ function OrderPage() {
               <span className="text-muted-foreground">Subtotal</span>
               <span>{money(order.subtotal)}</span>
             </div>
+            {Boolean(order.discount) && (
+              <div className="flex justify-between font-medium text-emerald-600 dark:text-emerald-400">
+                <span>Discount</span>
+                <span>-{money(order.discount!)}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-muted-foreground">Shipping</span>
               <span>{order.shipping === 0 ? "Free" : money(order.shipping)}</span>

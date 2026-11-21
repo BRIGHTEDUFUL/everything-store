@@ -5,6 +5,7 @@ import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { assertOwner } from "./auth";
 import { log } from "./audit";
+import { BUILTIN_PROMOS } from "./promos";
 
 const paymentMethod = v.union(
   v.literal("paystack"),
@@ -103,10 +104,12 @@ export const create = mutation({
     ),
     paymentMethod,
     customer,
+    promoCode: v.optional(v.string()),
   },
   returns: v.object({
     reference: v.string(),
     subtotal: v.number(),
+    discount: v.optional(v.number()),
     shipping: v.number(),
     total: v.number(),
     amountInSubunits: v.number(),
@@ -144,11 +147,47 @@ export const create = mutation({
       });
     }
 
+    let discountAmount = 0;
+    let freeShippingPromo = false;
+    let appliedCode: string | undefined = undefined;
+
+    if (args.promoCode?.trim()) {
+      const clean = args.promoCode.trim().toUpperCase();
+      const dbPromo = await ctx.db
+        .query("promos")
+        .withIndex("by_code", (q) => q.eq("code", clean))
+        .unique();
+
+      const promo = dbPromo ?? BUILTIN_PROMOS.find((p) => p.code === clean);
+      if (promo && promo.active) {
+        const notExpired = !("expiresAt" in promo) || !promo.expiresAt || promo.expiresAt > Date.now();
+        const underLimit = !("usageLimit" in promo) || !promo.usageLimit || (promo.usageCount ?? 0) < promo.usageLimit;
+        const meetsMin = !promo.minOrderAmount || subtotal >= promo.minOrderAmount;
+
+        if (notExpired && underLimit && meetsMin) {
+          appliedCode = promo.code;
+          if (promo.type === "percentage") {
+            const raw = Math.round(subtotal * (promo.value / 100) * 100) / 100;
+            discountAmount = ("maxDiscount" in promo && promo.maxDiscount) ? Math.min(raw, promo.maxDiscount) : raw;
+          } else if (promo.type === "fixed") {
+            discountAmount = Math.min(subtotal, promo.value);
+          } else if (promo.type === "free_shipping") {
+            freeShippingPromo = true;
+          }
+
+          if (dbPromo) {
+            await ctx.db.patch(dbPromo._id, { usageCount: (dbPromo.usageCount ?? 0) + 1 });
+          }
+        }
+      }
+    }
+
+    const discountedSubtotal = Math.max(0, subtotal - discountAmount);
     const freeShipping = settings?.freeShipping ?? 500;
     const shippingFee = settings?.shippingFee ?? 50;
-    const shipping = subtotal >= freeShipping ? 0 : shippingFee;
-    const tax = settings?.taxRate ? Math.round(subtotal * settings.taxRate * 100) / 100 : 0;
-    const total = subtotal + shipping + tax;
+    const shipping = freeShippingPromo || discountedSubtotal >= freeShipping ? 0 : shippingFee;
+    const tax = settings?.taxRate ? Math.round(discountedSubtotal * settings.taxRate * 100) / 100 : 0;
+    const total = discountedSubtotal + shipping + tax;
     const amountInSubunits = Math.round(total * 100);
     const reference = `EDY-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
@@ -163,6 +202,8 @@ export const create = mutation({
       items,
       subtotal,
       shipping,
+      discount: discountAmount > 0 ? discountAmount : undefined,
+      promoCode: appliedCode,
       tax,
       total,
       currency: "GHS",
@@ -202,7 +243,7 @@ export const create = mutation({
       await ctx.scheduler.runAfter(30 * 60 * 1000, internal.orders.expirePending, { reference });
     }
 
-    return { reference, subtotal, shipping, total, amountInSubunits };
+    return { reference, subtotal, discount: discountAmount > 0 ? discountAmount : undefined, shipping, total, amountInSubunits };
   },
 });
 

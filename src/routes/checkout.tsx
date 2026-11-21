@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { CreditCard, Smartphone, Landmark, Banknote, Check } from "lucide-react";
+import { CreditCard, Smartphone, Landmark, Banknote, Check, Tag, X } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/products";
@@ -49,6 +49,18 @@ function Checkout() {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [promoCodeInput, setPromoCodeInput] = useState("");
+  const [promoBusy, setPromoBusy] = useState(false);
+  const [promoError, setPromoError] = useState("");
+  const [promoSuccess, setPromoSuccess] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discount: number;
+    freeShipping: boolean;
+    description?: string;
+    type?: string;
+    value?: number;
+  } | null>(null);
 
   useEffect(() => {
     q(api.settings.get, {})
@@ -56,10 +68,52 @@ function Checkout() {
       .catch(() => {});
   }, []);
 
-  const shipping =
-    !lines.length || total >= (settings?.freeShipping ?? 500) ? 0 : (settings?.shippingFee ?? 50);
-  const tax = settings?.taxRate ? Math.round(total * settings.taxRate * 100) / 100 : 0;
-  const grand = total + shipping + tax;
+  // Re-validate applied promo if cart total changes
+  useEffect(() => {
+    if (appliedPromo && total > 0) {
+      q(api.promos.validate, { code: appliedPromo.code, subtotal: total })
+        .then((res: any) => {
+          if (res?.valid) {
+            setAppliedPromo(res);
+          } else {
+            setAppliedPromo(null);
+            setPromoError(res?.message || "Promo code is no longer applicable.");
+          }
+        })
+        .catch(() => {});
+    }
+  }, [total]);
+
+  async function applyPromo() {
+    if (!promoCodeInput.trim()) return;
+    setPromoBusy(true);
+    setPromoError("");
+    setPromoSuccess("");
+    try {
+      const res: any = await q(api.promos.validate, {
+        code: promoCodeInput.trim(),
+        subtotal: total,
+      });
+      if (res?.valid) {
+        setAppliedPromo(res);
+        setPromoSuccess(res.message || `${res.code} applied!`);
+        setPromoCodeInput("");
+      } else {
+        setPromoError(res?.message || "Invalid promo code.");
+      }
+    } catch (err) {
+      setPromoError((err as Error).message ?? "Could not validate promo code.");
+    } finally {
+      setPromoBusy(false);
+    }
+  }
+
+  const discountAmount = appliedPromo ? appliedPromo.discount : 0;
+  const discountedSubtotal = Math.max(0, total - discountAmount);
+  const freeShipping = appliedPromo?.freeShipping || discountedSubtotal >= (settings?.freeShipping ?? 500);
+  const shipping = !lines.length || freeShipping ? 0 : (settings?.shippingFee ?? 50);
+  const tax = settings?.taxRate ? Math.round(discountedSubtotal * settings.taxRate * 100) / 100 : 0;
+  const grand = discountedSubtotal + shipping + tax;
   const closed = settings?.open === false;
 
   async function submit(e: FormEvent) {
@@ -72,6 +126,7 @@ function Checkout() {
         items: lines.map((l) => l.variantId ? { slug: l.id, qty: l.qty, variantId: l.variantId } : { slug: l.id, qty: l.qty }),
         paymentMethod: method,
         customer: form,
+        promoCode: appliedPromo?.code,
       });
       if (method === "paystack") {
         const { authorizationUrl } = await act("paystack:initialize", {
@@ -238,11 +293,80 @@ function Checkout() {
                 <p className="text-sm text-muted-foreground">Nothing in your bag yet.</p>
               )}
             </div>
+            {/* Promo Code Box */}
+            <div className="mt-6 border-t border-border pt-4">
+              {appliedPromo ? (
+                <div className="flex items-center justify-between rounded-2xl bg-accent/15 px-4 py-3 text-xs">
+                  <div className="flex items-center gap-2">
+                    <Tag className="h-4 w-4 text-accent" />
+                    <div>
+                      <p className="font-semibold text-accent">{appliedPromo.code}</p>
+                      <p className="text-muted-foreground">{appliedPromo.description || "Promo applied"}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppliedPromo(null);
+                      setPromoCodeInput("");
+                      setPromoSuccess("");
+                    }}
+                    className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    aria-label="Remove promo code"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Promo / Coupon code"
+                      value={promoCodeInput}
+                      onChange={(e) => {
+                        setPromoCodeInput(e.target.value.toUpperCase());
+                        setPromoError("");
+                        setPromoSuccess("");
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          applyPromo();
+                        }
+                      }}
+                      className="flex-1 rounded-xl border border-border bg-background px-3 py-2 text-xs uppercase tracking-wider outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      disabled={!promoCodeInput.trim() || promoBusy}
+                      onClick={applyPromo}
+                      className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-medium transition hover:border-primary hover:bg-muted disabled:opacity-40"
+                    >
+                      {promoBusy ? "..." : "Apply"}
+                    </button>
+                  </div>
+                  {promoError && (
+                    <p className="text-xs text-destructive">{promoError}</p>
+                  )}
+                  {promoSuccess && (
+                    <p className="text-xs text-emerald-600 dark:text-emerald-400">{promoSuccess}</p>
+                  )}
+                </div>
+              )}
+            </div>
+
             <div className="mt-6 space-y-2 border-t border-border pt-6 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span>{money(total)}</span>
               </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between font-medium text-emerald-600 dark:text-emerald-400">
+                  <span>Discount ({appliedPromo?.code})</span>
+                  <span>-{money(discountAmount)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
                 <span>{shipping === 0 ? "Free" : money(shipping)}</span>

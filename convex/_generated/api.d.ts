@@ -22,6 +22,7 @@ import type * as leads from "../leads.js";
 import type * as orders from "../orders.js";
 import type * as paystack from "../paystack.js";
 import type * as products from "../products.js";
+import type * as promos from "../promos.js";
 import type * as purchaseOrders from "../purchaseOrders.js";
 import type * as reservations from "../reservations.js";
 import type * as reviews from "../reviews.js";
@@ -49,6 +50,7 @@ declare const fullApi: ApiFromModules<{
   orders: typeof orders;
   paystack: typeof paystack;
   products: typeof products;
+  promos: typeof promos;
   purchaseOrders: typeof purchaseOrders;
   reservations: typeof reservations;
   reviews: typeof reviews;

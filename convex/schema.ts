@@ -115,6 +115,7 @@ export default defineSchema({
     subtotal: v.number(),
     shipping: v.number(),
     discount: v.optional(v.number()),
+    promoCode: v.optional(v.string()),
     tax: v.optional(v.number()),
     total: v.number(),
     currency: v.literal("GHS"),
@@ -263,4 +264,17 @@ export default defineSchema({
   })
     .index("by_token", ["token"])
     .index("by_customer", ["customerId"]),
+  promos: defineTable({
+    code: v.string(),
+    type: v.union(v.literal("percentage"), v.literal("fixed"), v.literal("free_shipping")),
+    value: v.number(),
+    minOrderAmount: v.optional(v.number()),
+    maxDiscount: v.optional(v.number()),
+    active: v.boolean(),
+    usageLimit: v.optional(v.number()),
+    usageCount: v.number(),
+    expiresAt: v.optional(v.number()),
+    description: v.optional(v.string()),
+    createdAt: v.number(),
+  }).index("by_code", ["code"]),
 });

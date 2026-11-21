@@ -104,6 +104,12 @@ function InvoicePage() {
               <span>Subtotal</span>
               <span>{money(order.subtotal)}</span>
             </div>
+            {Boolean(order.discount) && (
+              <div className="flex justify-between font-medium text-emerald-600 dark:text-emerald-400">
+                <span>Discount</span>
+                <span>-{money(order.discount!)}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span>Shipping</span>
               <span>{order.shipping ? money(order.shipping) : "Free"}</span>
