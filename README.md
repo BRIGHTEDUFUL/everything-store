@@ -70,6 +70,27 @@ The webhook verifies the `x-paystack-signature` HMAC-SHA512 header before markin
 
 Test cards: Paystack test mode provides a test card in its dashboard.
 
+### Admin area
+The `/admin` route is a full back-office. Unlock it with the `ADMIN_KEY` (single owner key).
+Tabs: Dashboard, Products, Categories, Orders, Customers, Inventory, Inbox, Analytics,
+Activity log, Settings.
+
+- **Products** — CRUD with variants, images, SEO fields, status (draft/published/archived),
+  bulk activate/deactivate/delete, duplicate, bulk price adjust (% or fixed), CSV
+  import/export, cost/margin display.
+- **Inventory** — low-stock watch, manual +/- adjustments, stocktake (absolute counts),
+  movement log (paginated, filterable), suppliers CRUD, purchase orders with goods
+  receiving (auto-restocks stock + logs movements), inventory valuation.
+- **Orders** — paginated/filterable list, detail drawer (items, totals, customer),
+  payment/fulfilment status updates, bulk mark shipped/delivered, internal notes,
+  shipping tracking, returns/refunds with controlled restock, printable invoice at
+  `/invoice/$reference`.
+- **Customers** — profiles, order history, notes, tags, edit, merge duplicates.
+- **Inbox** — newsletter/contact leads, mark read, convert a lead to a customer.
+- **Analytics** — server-side aggregates (revenue, orders, AOV, units, refunds),
+  daily revenue chart, best sellers, payment mix, 7/14/30/90-day windows.
+- **Activity log** — audit trail of owner actions.
+
 ### Manual payments
 MTN MoMo, Telecel Cash, AirtelTigo Money, Bank Transfer and Cash on Delivery are all supported.
 Set the payment numbers/account details under **Admin → Settings** — customers see these on

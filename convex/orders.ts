@@ -62,6 +62,10 @@ const orderValidator = v.object({
   customer,
   paidAt: v.optional(v.number()),
   restocked: v.optional(v.boolean()),
+  trackingNumber: v.optional(v.string()),
+  carrier: v.optional(v.string()),
+  shippingNote: v.optional(v.string()),
+  returnReason: v.optional(v.string()),
   createdAt: v.number(),
 });
 

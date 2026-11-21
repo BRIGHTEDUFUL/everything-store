@@ -190,7 +190,7 @@ export default function Suppliers({ data, k, run }: { data: AdminData; k: string
                 <button onClick={() => startEdit(s)} className={btnAltCls}>
                   Edit
                 </button>
-                <button onClick={() => void remove(s)} className={btnAltCls}>
+                <button onClick={() => void remove(s)} className={btnAltCls} aria-label={`Delete ${s.name}`}>
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>

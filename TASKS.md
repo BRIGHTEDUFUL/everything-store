@@ -36,7 +36,7 @@ Rules:
       generated `api` resolves to real types (currently `any` — likely mid-edit
       convex/ circular import), swap the 4 `ref()` calls to `api.*`, delete `ref()`,
       and wire `api.admin:login` instead of `verify`.
-- [ ] **0.5** Shared pagination helpers for Convex queries + admin UI list shell.
+- [x] **0.5** Shared pagination helpers (Pagination component in ui.tsx; per-query paginationOptsValidator).
 
 ## Phase 1 — Products & catalog
 
