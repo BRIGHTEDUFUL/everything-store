@@ -69,7 +69,7 @@ Rules:
 - [x] **3.4** Shipping tracking inputs + save in order drawer.
 - [x] **3.6** Bulk fulfillment actions (select + mark shipped/delivered).
 - [x] **3.7** Printable invoice route (`/invoice/$reference`).
-- [ ] **3.5** Returns/refunds flow UI (backend settle supports refunded + restock).
+- [x] **3.5** Returns/refunds flow UI (refund button + reason + restock toggle).
 
 ## Phase 4 — Customers & CRM
 
@@ -77,7 +77,7 @@ Rules:
 - [x] **4.3** Tags field in schema + filtering in paginated query.
 - [x] **4.2** Edit customer profile (name/phone/address/city/tags) UI.
 - [x] **4.5** Convert an inbox lead into a customer (button in Inbox).
-- [ ] **4.4** Merge duplicate customers by email — UI (backend ready).
+- [x] **4.4** Merge duplicate customers by email (UI + backend).
 
 ## Phase 5 — Analytics & reporting
 
