@@ -32,4 +32,4 @@ use the editor.
 
 - Starter product photos use CDN asset pointers in the catalog so cards, categories, product pages and the bag share the same regenerated images.
 - Homepage category browsing lives in a dedicated CategorySection using the category store, keeping presentation changes independent of catalog logic.
-- Missing homepage category photos use the presentation-only category-images map; existing category photos always take priority to avoid altering owner-managed imagery.
+- Homepage tiles and individual category pages share the presentation-only category-images map for missing photos; existing category photos always take priority to keep imagery consistent without altering owner-managed photos.

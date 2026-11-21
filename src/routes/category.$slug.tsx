@@ -5,6 +5,7 @@ import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { useProducts } from "@/lib/products-store";
 import { useCategories, type Category } from "@/lib/categories-store";
+import { categoryPhoto } from "@/lib/category-images";
 
 export const Route = createFileRoute("/category/$slug")({
   head: ({ params }) => ({
@@ -26,6 +27,7 @@ function CategoryPage() {
   const products = useProducts();
   const [sort, setSort] = useState<"featured" | "low" | "high" | "name">("featured");
   const category = categories.find((c) => c.slug === slug);
+  const image = category ? categoryPhoto(category) : undefined;
 
   const items = useMemo(() => {
     if (!category) return [];
@@ -65,7 +67,7 @@ function CategoryPage() {
             <p className="mt-4 text-sm text-muted-foreground">{items.length} {items.length === 1 ? "piece" : "pieces"}</p>
             <Link to="/shop" className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground hover:gap-4">Explore all <ArrowRight className="h-4 w-4" /></Link>
           </div>
-          {category.image && <img src={category.image} alt={category.name} className="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-soft" />}
+          {image && <img src={image} alt={category.name} width={1254} height={1254} fetchPriority="high" className="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-soft" />}
         </div>
       </section>
 
