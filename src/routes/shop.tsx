@@ -5,6 +5,7 @@ import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { useProducts } from "@/lib/products-store";
 import { useCategories } from "@/lib/categories-store";
+import { isProductInCategory } from "@/lib/categories-store";
 import { money, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import headphones from "@/assets/headphones.webp.asset.json";
@@ -43,17 +44,36 @@ function Shop() {
   const [visible, setVisible] = useState(PAGE);
 
   useEffect(() => {
-    const slug = new URLSearchParams(window.location.search).get("category");
-    if (slug) {
-      const found = categories.find((c) => c.slug === slug);
-      if (found) setCat(found.slug);
+    const handleUrl = () => {
+      const slug = new URLSearchParams(window.location.search).get("category");
+      if (slug) {
+        setCat(slug);
+      } else {
+        setCat("All");
+      }
+    };
+    handleUrl();
+    window.addEventListener("popstate", handleUrl);
+    return () => window.removeEventListener("popstate", handleUrl);
+  }, []);
+
+  const handleSelectCategory = (newCat: string) => {
+    setCat(newCat);
+    setCategoryMenu(false);
+    const url = new URL(window.location.href);
+    if (newCat === "All") {
+      url.searchParams.delete("category");
+    } else {
+      url.searchParams.set("category", newCat);
     }
-  }, [categories]);
+    window.history.replaceState({}, "", url.toString());
+  };
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const currentCatObj = cat === "All" ? null : categories.find((c) => c.slug === cat || c._id === cat);
     const out = products.filter((p) => {
-      const categoryMatch = cat === "All" || p.categoryId === cat || p.category.toLowerCase().replace(/[^a-z0-9]+/g, "-") === cat;
+      const categoryMatch = isProductInCategory(p, cat, currentCatObj, categories);
       const searchMatch = !q || `${p.name} ${p.category} ${p.blurb} ${(p.tags ?? []).join(" ")}`.toLowerCase().includes(q);
       const stockMatch = !inStock || (p.stock ?? 99) > 0;
       const minMatch = min === "" || p.price >= Number(min);
@@ -66,7 +86,7 @@ function Shop() {
     if (sort === "newest") out.sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
     if (sort === "featured") out.sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
     return out;
-  }, [products, cat, query, sort, inStock, min, max]);
+  }, [products, cat, categories, query, sort, inStock, min, max]);
 
   useEffect(() => setVisible(PAGE), [cat, query, sort, inStock, min, max]);
 
@@ -99,7 +119,34 @@ function Shop() {
           </label>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center gap-3 border-y border-border py-5">
+        {/* Horizontal Category Pill Bar */}
+        <div className="mt-8 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+          <button
+            onClick={() => handleSelectCategory("All")}
+            className={`shrink-0 rounded-full px-5 py-2 text-sm font-medium transition ${
+              cat === "All"
+                ? "bg-primary text-primary-foreground shadow-soft"
+                : "border border-border bg-card hover:border-primary text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            All Pieces
+          </button>
+          {topCats.map((c) => (
+            <button
+              key={c._id}
+              onClick={() => handleSelectCategory(c.slug)}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${
+                cat === c.slug
+                  ? "bg-primary text-primary-foreground shadow-soft"
+                  : "border border-border bg-card hover:border-primary text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-y border-border py-5">
           <div className="relative">
             <button
               onClick={() => setCategoryMenu((v) => !v)}
@@ -112,16 +159,16 @@ function Shop() {
               <>
                 <button aria-label="Close categories" onClick={() => setCategoryMenu(false)} className="fixed inset-0 z-10 cursor-default" />
                 <div className="absolute left-0 top-full z-20 mt-2 max-h-[70vh] w-72 overflow-y-auto rounded-3xl border border-border bg-card p-3 shadow-soft">
-                  <button onClick={() => { setCat("All"); setCategoryMenu(false); }} className={`w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-muted ${cat === "All" ? "font-semibold text-accent" : ""}`}>All categories</button>
+                  <button onClick={() => handleSelectCategory("All")} className={`w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-muted ${cat === "All" ? "font-semibold text-accent" : ""}`}>All categories</button>
                   {topCats.map((c) => (
                     <div key={c._id} className="mt-1 border-t border-border pt-2">
-                      <button onClick={() => { setCat(c.slug); setCategoryMenu(false); }} className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm hover:bg-muted ${cat === c.slug ? "font-semibold text-accent" : ""}`}>
+                      <button onClick={() => handleSelectCategory(c.slug)} className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm hover:bg-muted ${cat === c.slug ? "font-semibold text-accent" : ""}`}>
                         <span>{c.name}</span><span className="text-xs text-muted-foreground">{c.productCount + subCats.filter((s) => s.parentId === c._id).reduce((n, s) => n + s.productCount, 0)}</span>
                       </button>
                       {subCats.filter((s) => s.parentId === c._id).length > 0 && (
                         <div className="flex flex-wrap gap-1 px-3 pb-2">
                           {subCats.filter((s) => s.parentId === c._id).map((s) => (
-                            <button key={s._id} onClick={() => { setCat(s.slug); setCategoryMenu(false); }} className={`rounded-full px-2 py-1 text-xs hover:bg-muted ${cat === s.slug ? "bg-primary text-primary-foreground" : "bg-muted/60 text-muted-foreground"}`}>{s.name}</button>
+                            <button key={s._id} onClick={() => handleSelectCategory(s.slug)} className={`rounded-full px-2 py-1 text-xs hover:bg-muted ${cat === s.slug ? "bg-primary text-primary-foreground" : "bg-muted/60 text-muted-foreground"}`}>{s.name}</button>
                           ))}
                         </div>
                       )}

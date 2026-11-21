@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ShoppingBag, X, Minus, Plus, Heart, Search, UserCircle, Menu } from "lucide-react";
+import { ShoppingBag, X, Minus, Plus, Heart, Search, UserCircle, Menu, ChevronDown } from "lucide-react";
 import { useWishlist } from "@/lib/wishlist";
 import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/products";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, m, q } from "@/lib/admin-api";
 import { useCategories } from "@/lib/categories-store";
 import { useProducts } from "@/lib/products-store";
@@ -24,6 +24,31 @@ export function Shell({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const menuTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const openCategoriesMenu = () => {
+    if (menuTimerRef.current) clearTimeout(menuTimerRef.current);
+    setMenuOpen(true);
+  };
+
+  const closeCategoriesMenu = (delay = 200) => {
+    if (menuTimerRef.current) clearTimeout(menuTimerRef.current);
+    menuTimerRef.current = setTimeout(() => {
+      setMenuOpen(false);
+    }, delay);
+  };
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest("#categories-dropdown-menu") && !target.closest("#categories-nav-trigger")) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [menuOpen]);
   useEffect(() => {
     q(api.settings.get, {})
       .then((r) => {
@@ -71,14 +96,22 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link to="/shop" className="hover:text-accent">
               Shop
             </Link>
-            <button
-              onMouseEnter={() => setMenuOpen(true)}
-              onMouseLeave={() => setMenuOpen(false)}
-              onClick={() => setMenuOpen((v) => !v)}
-              className="hover:text-accent"
+            <div
+              id="categories-nav-trigger"
+              className="relative py-2"
+              onMouseEnter={openCategoriesMenu}
+              onMouseLeave={() => closeCategoriesMenu(200)}
             >
-              Categories
-            </button>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                className="flex items-center gap-1 hover:text-accent"
+                aria-expanded={menuOpen}
+              >
+                Categories
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${menuOpen ? "rotate-180" : ""}`} />
+              </button>
+            </div>
             <a href="/#story" className="hover:text-accent">
               Story
             </a>
@@ -133,55 +166,57 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         {menuOpen && (
           <div
-            onMouseEnter={() => setMenuOpen(true)}
-            onMouseLeave={() => setMenuOpen(false)}
-            className="absolute inset-x-0 top-full hidden border-b border-border bg-card shadow-soft md:block"
+            id="categories-dropdown-menu"
+            onMouseEnter={openCategoriesMenu}
+            onMouseLeave={() => closeCategoriesMenu(200)}
+            className="absolute inset-x-0 top-full hidden border-b border-border bg-card shadow-2xl md:block"
           >
-            <div className="mx-auto grid max-w-5xl grid-cols-3 gap-x-10 gap-y-6 px-5 py-8">
-              {categories
-                .filter((c) => !c.parentId)
-                .slice(0, 9)
-                .map((c) => {
-                  const subs = categories.filter((s) => s.parentId === c._id);
-                  return (
-                    <div key={c._id}>
-                      <Link
-                        to="/category/$slug"
-                        params={{ slug: c.slug }}
-                        onClick={() => setMenuOpen(false)}
-                        className="font-display text-xl hover:text-accent"
-                      >
-                        {c.name}
-                      </Link>
-                      {subs.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-                          {subs.map((s) => (
-                            <Link
-                              key={s._id}
-                              to="/category/$slug"
-                              params={{ slug: s.slug }}
-                              onClick={() => setMenuOpen(false)}
-                              className="text-xs text-muted-foreground hover:text-accent"
-                            >
-                              {s.name}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              <div className="col-span-3 flex items-center justify-between border-t border-border pt-5">
-                <span className="text-sm text-muted-foreground">
-                  Can't find it? The whole shop is one click away.
+            <div className="mx-auto max-w-6xl px-6 py-8">
+              <div className="mb-5 flex items-center justify-between border-b border-border pb-3">
+                <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Explore by Category
                 </span>
                 <Link
                   to="/shop"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground"
+                  className="text-xs font-medium text-accent hover:underline"
                 >
-                  Shop everything
+                  View All Products →
                 </Link>
+              </div>
+              <div className="grid max-h-[70vh] grid-cols-4 gap-x-8 gap-y-6 overflow-y-auto pr-2">
+                {categories
+                  .filter((c) => !c.parentId)
+                  .map((c) => {
+                    const subs = categories.filter((s) => s.parentId === c._id);
+                    return (
+                      <div key={c._id} className="space-y-1.5">
+                        <Link
+                          to="/category/$slug"
+                          params={{ slug: c.slug }}
+                          onClick={() => setMenuOpen(false)}
+                          className="font-display text-lg font-medium text-foreground transition-colors hover:text-accent"
+                        >
+                          {c.name}
+                        </Link>
+                        {subs.length > 0 && (
+                          <div className="flex flex-wrap gap-x-2 gap-y-1">
+                            {subs.map((s) => (
+                              <Link
+                                key={s._id}
+                                to="/category/$slug"
+                                params={{ slug: s.slug }}
+                                onClick={() => setMenuOpen(false)}
+                                className="text-xs text-muted-foreground transition-colors hover:text-accent"
+                              >
+                                {s.name}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           </div>
@@ -506,23 +541,34 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="border-t border-border pt-4 mt-4">
-            <p className="px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-              Browse Categories
-            </p>
-            {categories
-              .filter((c) => !c.parentId)
-              .slice(0, 8)
-              .map((c) => (
-                <Link
-                  key={c._id}
-                  to="/category/$slug"
-                  params={{ slug: c.slug }}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block rounded-lg px-4 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  {c.name}
-                </Link>
-              ))}
+            <div className="flex items-center justify-between px-4 mb-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Browse Categories
+              </p>
+              <Link
+                to="/shop"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-xs text-accent hover:underline"
+              >
+                All pieces →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-2 px-3 pb-6">
+              {categories
+                .filter((c) => !c.parentId)
+                .map((c) => (
+                  <Link
+                    key={c._id}
+                    to="/category/$slug"
+                    params={{ slug: c.slug }}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-between rounded-xl border border-border bg-card/60 px-3.5 py-2.5 text-sm font-medium transition hover:border-primary hover:bg-muted"
+                  >
+                    <span>{c.name}</span>
+                    <span className="text-xs text-muted-foreground">→</span>
+                  </Link>
+                ))}
+            </div>
           </div>
         </div>
       </aside>
