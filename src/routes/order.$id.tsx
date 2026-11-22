@@ -11,12 +11,12 @@ import { resolveProductImage } from "@/lib/category-images";
 export const Route = createFileRoute("/order/$id")({
   head: () => ({
     meta: [
-      { name: "description", content: "View your Everyday order confirmation, payment details and delivery status." },
-      { property: "og:title", content: "Your order — Everyday" },
-      { property: "og:description", content: "View your Everyday order confirmation, payment details and delivery status." },
+      { name: "description", content: "View your Akoma Market order confirmation, payment details and delivery status." },
+      { property: "og:title", content: "Your order — Akoma Market" },
+      { property: "og:description", content: "View your Akoma Market order confirmation, payment details and delivery status." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Your order — Everyday" },
+      { title: "Your order — Akoma Market" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -142,7 +142,7 @@ function OrderPage() {
             <Printer className="h-3.5 w-3.5" /> View Invoice
           </Link>
           <a
-            href={`https://wa.me/233240000000?text=${encodeURIComponent(`Hi Everyday, I have a question about my order ${order.reference}`)}`}
+            href={`https://wa.me/233240000000?text=${encodeURIComponent(`Hi Akoma Market, I have a question about my order ${order.reference}`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 text-xs font-medium text-white transition hover:opacity-90"

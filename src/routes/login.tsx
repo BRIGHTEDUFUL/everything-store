@@ -6,9 +6,9 @@ import { useCustomerAuth } from "@/lib/customer-auth";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign in — Everyday" },
-      { name: "description", content: "Sign in to your Everyday account." },
-      { property: "og:title", content: "Sign in — Everyday" },
+      { title: "Sign in — Akoma Market" },
+      { name: "description", content: "Sign in to your Akoma Market account." },
+      { property: "og:title", content: "Sign in — Akoma Market" },
       { name: "robots", content: "noindex" },
     ],
   }),

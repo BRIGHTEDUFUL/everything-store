@@ -13,12 +13,12 @@ import headphones from "@/assets/headphones.webp.asset.json";
 export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
-      { property: "og:description", content: "Browse every category at Everyday — tech, home, fashion, beauty and more." },
+      { property: "og:description", content: "Browse every category at Akoma Market — tech, home, fashion, beauty and more." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Shop everything — Everyday" },
-      { name: "description", content: "Browse every category at Everyday — tech, home, fashion, beauty and more." },
-      { property: "og:title", content: "Shop everything — Everyday" },
+      { title: "Shop everything — Akoma Market" },
+      { name: "description", content: "Browse every category at Akoma Market — tech, home, fashion, beauty and more." },
+      { property: "og:title", content: "Shop everything — Akoma Market" },
       { property: "og:image", content: headphones.url },
       { name: "twitter:image", content: headphones.url },
     ],

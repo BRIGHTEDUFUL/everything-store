@@ -12,14 +12,14 @@ import headphones from "@/assets/headphones.webp.asset.json";
 export const Route = createFileRoute("/category/$slug")({
   head: ({ params }) => ({
     meta: [
-      { property: "og:title", content: `${params.slug.replace(/-/g, " ")} — Everyday` },
-      { property: "og:description", content: `Shop ${params.slug.replace(/-/g, " ")} at Everyday.` },
+      { property: "og:title", content: `${params.slug.replace(/-/g, " ")} — Akoma Market` },
+      { property: "og:description", content: `Shop ${params.slug.replace(/-/g, " ")} at Akoma Market — curated with heart.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:image", content: headphones.url },
       { name: "twitter:image", content: headphones.url },
-      { title: `${params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} — Everyday` },
-      { name: "description", content: `Shop ${params.slug.replace(/-/g, " ")} at Everyday.` },
+      { title: `${params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} — Akoma Market` },
+      { name: "description", content: `Shop ${params.slug.replace(/-/g, " ")} at Akoma Market — curated with heart.` },
     ],
   }),
   component: CategoryPage,

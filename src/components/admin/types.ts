@@ -179,7 +179,7 @@ export const emptyData: AdminData = {
 };
 
 export const defaultSettings: SettingsFull = {
-  storeName: "Everyday",
+  storeName: "Akoma Market",
   banner: "Free shipping over GH₵500 · 30-day returns",
   freeShipping: 500,
   shippingFee: 50,

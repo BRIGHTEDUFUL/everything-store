@@ -57,9 +57,9 @@ export const Route = createFileRoute("/admin")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Owner area · Everyday" },
+      { title: "Owner area · Akoma Market" },
       { name: "description", content: "Manage products, stock and store settings." },
-      { property: "og:title", content: "Owner area · Everyday" },
+      { property: "og:title", content: "Owner area · Akoma Market" },
       { property: "og:description", content: "Private store management." },
       { name: "robots", content: "noindex" },
     ],

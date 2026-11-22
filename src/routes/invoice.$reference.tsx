@@ -9,10 +9,10 @@ import type { Order } from "@/lib/admin-api";
 
 export const Route = createFileRoute("/invoice/$reference")({
   head: () => ({ meta: [
-    { title: "Invoice · Everyday" },
-    { name: "description", content: "View and print your Everyday order invoice." },
-    { property: "og:title", content: "Invoice · Everyday" },
-    { property: "og:description", content: "View and print your Everyday order invoice." },
+    { title: "Invoice · Akoma Market" },
+    { name: "description", content: "View and print your Akoma Market order invoice." },
+    { property: "og:title", content: "Invoice · Akoma Market" },
+    { property: "og:description", content: "View and print your Akoma Market order invoice." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex" },
@@ -58,8 +58,8 @@ function InvoicePage() {
         <div className="space-y-4 rounded-2xl border border-border bg-card p-6 print:border-0">
           <div className="flex justify-between">
             <div>
-              <p className="font-display text-2xl">Everyday.</p>
-              <p className="text-xs text-muted-foreground">Invoice {order.reference}</p>
+              <p className="font-display text-2xl">Akoma Market.</p>
+              <p className="text-xs text-muted-foreground">Invoice {order.reference} · Curated with heart</p>
             </div>
             <div className="text-right text-xs text-muted-foreground">
               <p>Date: {new Date(order.createdAt).toLocaleDateString()}</p>

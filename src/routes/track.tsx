@@ -11,14 +11,14 @@ import headphones from "@/assets/headphones.webp.asset.json";
 export const Route = createFileRoute("/track")({
   head: () => ({
     meta: [
-      { name: "description", content: "Track your Everyday order delivery status, view items and download invoices." },
-      { property: "og:title", content: "Track Order — Everyday" },
-      { property: "og:description", content: "Track your Everyday order delivery status, view items and download invoices." },
+      { name: "description", content: "Track your Akoma Market order delivery status, view items and download invoices." },
+      { property: "og:title", content: "Track Order — Akoma Market" },
+      { property: "og:description", content: "Track your Akoma Market order delivery status, view items and download invoices." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:image", content: headphones.url },
       { name: "twitter:image", content: headphones.url },
-      { title: "Track Your Order — Everyday" },
+      { title: "Track Your Order — Akoma Market" },
     ],
   }),
   component: TrackPage,
@@ -226,7 +226,7 @@ export function TrackPage() {
                   <Printer className="h-3.5 w-3.5" /> Invoice
                 </Link>
                 <a
-                  href={`https://wa.me/233240000000?text=${encodeURIComponent(`Hi Everyday, I have a question about my order ${order.reference}`)}`}
+                  href={`https://wa.me/233240000000?text=${encodeURIComponent(`Hi Akoma Market, I have a question about my order ${order.reference}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 text-xs font-medium text-white transition hover:opacity-90"

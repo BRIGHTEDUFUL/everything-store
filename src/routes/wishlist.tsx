@@ -7,10 +7,10 @@ import headphones from "@/assets/headphones.webp.asset.json";
 
 export const Route = createFileRoute("/wishlist")({
   head: () => ({ meta: [
-    { title: "Your wishlist — Everyday" },
-    { name: "description", content: "The things you've saved at Everyday, all in one place." },
-    { property: "og:title", content: "Your wishlist — Everyday" },
-    { property: "og:description", content: "Saved favourites at Everyday." },
+    { title: "Your wishlist — Akoma Market" },
+    { name: "description", content: "The things you've saved at Akoma Market, all in one place." },
+    { property: "og:title", content: "Your wishlist — Akoma Market" },
+    { property: "og:description", content: "Saved favourites at Akoma Market." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { property: "og:image", content: headphones.url },

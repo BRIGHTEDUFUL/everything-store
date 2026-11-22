@@ -10,12 +10,12 @@ import { useProducts } from "@/lib/products-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "Everyday — Shop good things for every part of life" },
-    { name: "description", content: "Tech, home, fashion, beauty, kitchen, kids and more — thoughtfully chosen and shipped free over GH₵500." },
+    { title: "Akoma Market — Curated with heart" },
+    { name: "description", content: "Tech, home, fashion, beauty, kitchen, kids and more — curated with heart and shipped free over GH₵500." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { property: "og:title", content: "Everyday — Shop good things" },
-    { property: "og:description", content: "Tech, home, fashion and beauty, thoughtfully chosen." },
+    { property: "og:title", content: "Akoma Market — Curated with heart" },
+    { property: "og:description", content: "Tech, home, fashion and beauty, curated with heart." },
     { property: "og:image", content: headphones.url },
     { name: "twitter:image", content: headphones.url },
   ] }),
@@ -29,8 +29,8 @@ function Index() {
     <Shell>
       <section className="mx-auto grid max-w-7xl gap-10 px-5 pt-12 pb-20 md:grid-cols-2 md:items-center md:pt-20">
         <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
-          <p className="mb-6 inline-block rounded-full border border-border px-4 py-1 text-xs tracking-widest uppercase">New season · 2026</p>
-          <h1 className="font-display text-6xl leading-[0.95] md:text-8xl">Good things,<br /><em className="text-accent">every</em> day.</h1>
+          <p className="mb-6 inline-block rounded-full border border-border px-4 py-1 text-xs tracking-widest uppercase">Akoma Market · 2026</p>
+          <h1 className="font-display text-6xl leading-[0.95] md:text-8xl">Curated with<br /><em className="text-accent">heart</em>, everyday.</h1>
           <p className="mt-6 max-w-md text-lg text-muted-foreground">From the gadgets you carry to the pieces you live with — one place for everything worth owning.</p>
           <Link to="/shop" className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-primary-foreground transition hover:gap-4">Shop the edit <ArrowRight className="h-4 w-4" /></Link>
         </div>

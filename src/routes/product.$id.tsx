@@ -25,10 +25,10 @@ export const Route = createFileRoute("/product/$id")({
   head: ({ loaderData }) => ({ meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-    { title: loaderData ? `${loaderData.name} — Everyday` : "Product — Everyday" },
-    { name: "description", content: loaderData?.blurb ?? "Shop at Everyday." },
-    { property: "og:title", content: loaderData?.name ?? "Everyday" },
-    { property: "og:description", content: loaderData?.blurb ?? "Shop at Everyday." },
+    { title: loaderData ? `${loaderData.name} — Akoma Market` : "Product — Akoma Market" },
+    { name: "description", content: loaderData?.blurb ?? "Shop at Akoma Market — curated with heart." },
+    { property: "og:title", content: loaderData?.name ?? "Akoma Market" },
+    { property: "og:description", content: loaderData?.blurb ?? "Shop at Akoma Market — curated with heart." },
     ...(loaderData?.image
       ? [
           { property: "og:image", content: loaderData.image },

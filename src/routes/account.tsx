@@ -9,9 +9,9 @@ import { resolveProductImage } from "@/lib/category-images";
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "My Account — Everyday" },
-      { name: "description", content: "View your Everyday account orders and profile." },
-      { property: "og:title", content: "My Account — Everyday" },
+      { title: "My Account — Akoma Market" },
+      { name: "description", content: "View your Akoma Market account orders and profile." },
+      { property: "og:title", content: "My Account — Akoma Market" },
       { name: "robots", content: "noindex" },
     ],
   }),

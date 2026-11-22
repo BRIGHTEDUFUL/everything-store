@@ -8,15 +8,15 @@ import headphones from "@/assets/headphones.webp.asset.json";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { property: "og:description", content: "Questions about an order, a product or payments? Get in touch with Everyday." },
+      { property: "og:description", content: "Questions about an order, a product or payments? Get in touch with Akoma Market." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Contact — Everyday" },
+      { title: "Contact — Akoma Market" },
       {
         name: "description",
         content: "Questions about an order, a product or payments? We'd love to hear from you.",
       },
-      { property: "og:title", content: "Contact — Everyday" },
+      { property: "og:title", content: "Contact — Akoma Market" },
       { property: "og:image", content: headphones.url },
       { name: "twitter:image", content: headphones.url },
     ],
@@ -141,7 +141,7 @@ function Contact() {
               <p className="mt-2 text-sm">
                 Write to us any time and we'll reply as soon as we can.
               </p>
-              <p className="mt-6 text-sm font-semibold">hello@everyday.store</p>
+              <p className="mt-6 text-sm font-semibold">hello@akomamarket.com</p>
             </div>
             <div className="rounded-[2rem] bg-muted p-8">
               <MessageCircle className="mb-5 h-8 w-8" />

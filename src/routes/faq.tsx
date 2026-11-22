@@ -6,12 +6,12 @@ import headphones from "@/assets/headphones.webp.asset.json";
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { property: "og:description", content: "Answers about ordering, payments, delivery and returns at Everyday." },
+      { property: "og:description", content: "Answers about ordering, payments, delivery and returns at Akoma Market." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "FAQ — Everyday" },
-      { name: "description", content: "Answers about ordering, payments, delivery and returns at Everyday." },
-      { property: "og:title", content: "FAQ — Everyday" },
+      { title: "FAQ — Akoma Market" },
+      { name: "description", content: "Answers about ordering, payments, delivery and returns at Akoma Market." },
+      { property: "og:title", content: "FAQ — Akoma Market" },
       { property: "og:image", content: headphones.url },
       { name: "twitter:image", content: headphones.url },
     ],

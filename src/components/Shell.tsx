@@ -229,7 +229,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div>
             <BrandLogo size="lg" light to="/" />
             <p className="mt-4 text-sm text-primary-foreground/90">
-              Good things, for every part of life.
+              Curated with heart · Good things for every part of life.
             </p>
           </div>
           <div className="text-sm text-primary-foreground/95 space-y-2">
