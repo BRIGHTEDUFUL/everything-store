@@ -65,6 +65,31 @@ export default function Dashboard({
   const lowCount = data.products.filter(isLow).length;
   const newLeads = data.leads.filter((l) => !l.read).length;
 
+  // Extra KPIs
+  const pendingPayment = data.orders.filter((o) => o.paymentStatus === "pending").length;
+  const toShip = data.orders.filter(
+    (o) => o.paymentStatus === "paid" && o.fulfillmentStatus === "processing",
+  ).length;
+  const aov = paid.length ? clientRevenue / paid.length : 0;
+
+  // Top 5 products by revenue this month
+  const topProducts = useMemo(() => {
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const map = new Map<string, { name: string; revenue: number; units: number }>();
+    for (const o of paid) {
+      if (o.createdAt < cutoff) continue;
+      for (const item of o.items) {
+        const existing = map.get(item.slug) ?? { name: item.name, revenue: 0, units: 0 };
+        map.set(item.slug, {
+          ...existing,
+          revenue: existing.revenue + item.unitPrice * item.qty,
+          units: existing.units + item.qty,
+        });
+      }
+    }
+    return [...map.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 5);
+  }, [paid]);
+
   const chart = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -111,6 +136,28 @@ export default function Dashboard({
           tone={lowCount ? "destructive" : undefined}
         />
         <Stat label="New leads" value={newLeads} sub={`${data.leads.length} total`} />
+      </div>
+
+      {/* action-needed KPIs */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Stat
+          label="Pending payment"
+          value={pendingPayment}
+          sub="Awaiting confirmation"
+          tone={pendingPayment ? "destructive" : undefined}
+        />
+        <Stat
+          label="Ready to ship"
+          value={toShip}
+          sub="Paid but not shipped"
+          tone={toShip ? "destructive" : undefined}
+        />
+        <Stat
+          label="Avg order value"
+          value={money(aov)}
+          sub="Paid orders only"
+          tone="accent"
+        />
       </div>
 
       <div className={`${cardCls} p-5`}>
@@ -259,6 +306,28 @@ export default function Dashboard({
           </button>
         ))}
       </div>
+
+      {/* top products this month */}
+      {topProducts.length > 0 && (
+        <div className={`${cardCls} overflow-hidden`}>
+          <div className="border-b border-border px-5 py-4">
+            <h3 className="font-display text-2xl">Top products</h3>
+            <p className="text-xs text-muted-foreground">By revenue, last 30 days</p>
+          </div>
+          <div className="divide-y divide-border">
+            {topProducts.map((p, i) => (
+              <div key={p.name} className="flex items-center gap-4 px-5 py-3 text-sm">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground">
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
+                <span className="tabular text-xs text-muted-foreground">{p.units} units</span>
+                <span className="tabular font-semibold text-accent">{money(p.revenue)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
         <CircleDollarSign className="h-4 w-4" /> Figures update whenever you save changes or
