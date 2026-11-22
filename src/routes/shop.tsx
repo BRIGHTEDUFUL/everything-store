@@ -206,7 +206,7 @@ function Shop() {
         {list.length === 0 ? (
           <div className="py-24 text-center"><p className="font-display text-4xl">Nothing matches yet.</p><p className="mt-2 text-muted-foreground">Try a different word or clear your filters.</p><button onClick={() => { setQuery(""); handleSelectCategory("All"); setInStock(false); setMin(""); setMax(""); }} className="mt-6 rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground">Clear filters</button></div>
         ) : view === "grid" ? (
-          <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{list.slice(0, visible).map((p) => <ProductCard key={p.id} p={p} />)}</div>
+          <div className="mt-8 sm:mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">{list.slice(0, visible).map((p) => <ProductCard key={p.id} p={p} />)}</div>
         ) : (
           <div className="mt-10 space-y-4">{list.slice(0, visible).map((p) => <ListRow key={p.id} p={p} />)}</div>
         )}

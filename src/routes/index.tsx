@@ -27,16 +27,16 @@ function Index() {
   const fresh = products.filter((p) => p.isNew).slice(0, 4);
   return (
     <Shell>
-      <section className="mx-auto grid max-w-7xl gap-10 px-5 pt-12 pb-20 md:grid-cols-2 md:items-center md:pt-20">
+      <section className="mx-auto grid max-w-7xl gap-8 px-5 pt-8 pb-16 md:grid-cols-2 md:items-center md:gap-10 md:pt-20 md:pb-20">
         <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
-          <p className="mb-6 inline-block rounded-full border border-border px-4 py-1 text-xs tracking-widest uppercase">Akoma Market · 2026</p>
-          <h1 className="font-display text-6xl leading-[0.95] md:text-8xl">Curated with<br /><em className="text-accent">heart</em>, everyday.</h1>
-          <p className="mt-6 max-w-md text-lg text-muted-foreground">From the gadgets you carry to the pieces you live with — one place for everything worth owning.</p>
-          <Link to="/shop" className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-primary-foreground transition hover:gap-4">Shop the edit <ArrowRight className="h-4 w-4" /></Link>
+          <p className="mb-4 sm:mb-6 inline-block rounded-full border border-border px-3.5 py-1 text-[11px] sm:text-xs tracking-widest uppercase">Akoma Market · 2026</p>
+          <h1 className="font-display text-5xl leading-[0.95] sm:text-6xl md:text-8xl">Curated with<br /><em className="text-accent">heart</em>, everyday.</h1>
+          <p className="mt-4 sm:mt-6 max-w-md text-base sm:text-lg text-muted-foreground">From the gadgets you carry to the pieces you live with — one place for everything worth owning.</p>
+          <Link to="/shop" className="mt-6 sm:mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 sm:px-7 sm:py-4 text-sm sm:text-base text-primary-foreground transition hover:gap-4 active:scale-95">Shop the edit <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
           {products.slice(0, 4).map((p, i) => (
-            <img key={p.id} src={p.image} alt={p.name} width={768} height={960} className={`aspect-[4/5] w-full rounded-3xl object-cover shadow-soft ${i % 2 ? "translate-y-10" : ""}`} />
+            <img key={p.id} src={p.image} alt={p.name} width={768} height={960} className={`aspect-[4/5] w-full rounded-2xl sm:rounded-3xl object-cover shadow-soft ${i % 2 ? "translate-y-4 sm:translate-y-10" : ""}`} />
           ))}
         </div>
       </section>
@@ -49,23 +49,23 @@ function Index() {
 
       <CategorySection />
 
-      <section id="shop" className="mx-auto max-w-7xl px-5 pt-24">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-display text-5xl md:text-6xl">The edit</h2>
-          <Link to="/shop" className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2 text-sm transition hover:border-primary">
-            Browse all categories <ArrowRight className="h-4 w-4" />
+      <section id="shop" className="mx-auto max-w-7xl px-5 pt-16 sm:pt-24">
+        <div className="mb-6 sm:mb-10 flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-display text-4xl sm:text-5xl md:text-6xl">The edit</h2>
+          <Link to="/shop" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 sm:px-5 sm:py-2 text-xs sm:text-sm transition hover:border-primary active:scale-95">
+            Browse all categories <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </Link>
         </div>
-        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{products.slice(0, 8).map((p) => <ProductCard key={p.id} p={p} />)}</div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">{products.slice(0, 8).map((p) => <ProductCard key={p.id} p={p} />)}</div>
       </section>
 
       {fresh.length > 0 && (
-        <section className="mx-auto mt-24 max-w-7xl px-5">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-display text-5xl">Just <em className="text-accent">landed.</em></h2>
-            <Link to="/shop" className="text-sm underline underline-offset-4 hover:text-accent">See the full shop →</Link>
+        <section className="mx-auto mt-16 sm:mt-24 max-w-7xl px-5">
+          <div className="mb-6 sm:mb-8 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="font-display text-4xl sm:text-5xl">Just <em className="text-accent">landed.</em></h2>
+            <Link to="/shop" className="text-xs sm:text-sm underline underline-offset-4 hover:text-accent">See the full shop →</Link>
           </div>
-          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{fresh.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">{fresh.map((p) => <ProductCard key={p.id} p={p} />)}</div>
         </section>
       )}
 

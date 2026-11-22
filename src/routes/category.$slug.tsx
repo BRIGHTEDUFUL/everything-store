@@ -94,7 +94,7 @@ function CategoryPage() {
             <option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name A–Z</option>
           </select>
         </div>
-        {items.length ? <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{items.map((p) => <ProductCard key={p.id} p={p} />)}</div> : (
+        {items.length ? <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">{items.map((p) => <ProductCard key={p.id} p={p} />)}</div> : (
           <div className="py-16 text-center"><p className="text-muted-foreground">Nothing here yet — check back soon.</p><Link to="/shop" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground">Shop everything</Link></div>
         )}
       </section>

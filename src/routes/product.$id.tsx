@@ -90,8 +90,8 @@ function ProductPage() {
             )}
           </div>
           <div className="md:pt-6">
-            <Link to="/shop" className="text-sm tracking-widest text-muted-foreground uppercase">{p.category}</Link>
-            <h1 className="mt-3 font-display text-5xl leading-none md:text-7xl">{p.name}</h1>
+            <Link to="/shop" className="text-xs sm:text-sm tracking-widest text-muted-foreground uppercase">{p.category}</Link>
+            <h1 className="mt-2 sm:mt-3 font-display text-4xl leading-tight sm:text-5xl md:text-7xl">{p.name}</h1>
             <div className="mt-3 flex items-center gap-3">
               {reviews.length > 0 ? (
                 <a href="#reviews" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground">
@@ -165,9 +165,26 @@ function ProductPage() {
             </Accordion>
           </div>
         </div>
-        <h2 className="mt-24 mb-8 font-display text-4xl">You may also like</h2>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{suggestions.map((x) => <ProductCard key={x.id} p={x} />)}</div>
+        <h2 className="mt-16 sm:mt-24 mb-6 sm:mb-8 font-display text-3xl sm:text-4xl">You may also like</h2>
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">{suggestions.map((x) => <ProductCard key={x.id} p={x} />)}</div>
         <ReviewsSection productSlug={p.id} reviews={reviews} setReviews={setReviews} />
+
+        {/* Sticky Mobile Add to Bag Bar */}
+        <div
+          className="fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] inset-x-0 z-20 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 py-2.5 backdrop-blur-lg md:hidden shadow-lg"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{p.name}</p>
+            <p className="tabular font-display text-lg font-semibold text-foreground">{money(price * qty)}</p>
+          </div>
+          <button
+            disabled={soldOut}
+            onClick={() => add(p.id, qty, chosen)}
+            className="rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-soft transition active:scale-95 hover:bg-accent hover:text-accent-foreground disabled:opacity-40"
+          >
+            {soldOut ? "Sold out" : "Add to bag"}
+          </button>
+        </div>
       </div>
     </Shell>
   );

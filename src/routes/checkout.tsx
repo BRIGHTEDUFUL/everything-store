@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { CreditCard, Smartphone, Landmark, Banknote, Check, Tag, X } from "lucide-react";
+import { CreditCard, Smartphone, Landmark, Banknote, Check, Tag, X, ChevronDown, ChevronUp, ShoppingBag } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/products";
@@ -39,6 +39,7 @@ function Checkout() {
   const navigate = useNavigate();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("paystack");
+  const [showMobileSummary, setShowMobileSummary] = useState(false);
   const [form, setForm] = useState({
     email: "",
     name: "",
@@ -153,7 +154,7 @@ function Checkout() {
         <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
           ← Back to shop
         </Link>
-        <h1 className="mt-6 font-display text-6xl">Checkout</h1>
+        <h1 className="mt-4 font-display text-4xl sm:text-5xl md:text-6xl">Checkout</h1>
 
         {closed && (
           <p className="mt-6 rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
@@ -170,61 +171,141 @@ function Checkout() {
           </p>
         )}
 
-        <form onSubmit={submit} className="mt-10 grid gap-10 md:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-10">
+        {/* Mobile-only Collapsible Order Summary preview */}
+        {lines.length > 0 && (
+          <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card md:hidden">
+            <button
+              type="button"
+              onClick={() => setShowMobileSummary(!showMobileSummary)}
+              className="flex w-full items-center justify-between p-4 text-left text-sm font-medium"
+            >
+              <div className="flex items-center gap-2">
+                <ShoppingBag className="h-4 w-4 text-accent" />
+                <span>{showMobileSummary ? "Hide" : "Show"} order summary ({lines.reduce((s, l) => s + l.qty, 0)})</span>
+                {showMobileSummary ? (
+                  <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                )}
+              </div>
+              <span className="font-semibold">{money(grand)}</span>
+            </button>
+            {showMobileSummary && (
+              <div className="border-t border-border bg-muted/30 p-4 space-y-3">
+                {lines.map((l) => (
+                  <div key={l.id} className="flex gap-3 text-xs">
+                    <img src={l.product.image} alt="" className="h-12 w-12 rounded-lg object-cover" />
+                    <div className="flex-1">
+                      <p className="font-medium">{l.product.name}</p>
+                      {l.variantLabel && (
+                        <p className="text-muted-foreground">{l.variantLabel}</p>
+                      )}
+                      <p className="text-muted-foreground">
+                        Qty {l.qty} × {money(l.unitPrice)}
+                      </p>
+                    </div>
+                    <p className="font-medium">{money(l.qty * l.unitPrice)}</p>
+                  </div>
+                ))}
+                <div className="border-t border-border pt-2 text-xs space-y-1">
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Subtotal</span>
+                    <span>{money(total)}</span>
+                  </div>
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between font-medium text-emerald-600 dark:text-emerald-400">
+                      <span>Discount ({appliedPromo?.code})</span>
+                      <span>-{money(discountAmount)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Shipping</span>
+                    <span>{shipping === 0 ? "Free" : money(shipping)}</span>
+                  </div>
+                  <div className="flex justify-between pt-1 font-semibold text-sm">
+                    <span>Total due</span>
+                    <span>{money(grand)}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <form onSubmit={submit} className="mt-8 grid gap-8 md:gap-10 md:grid-cols-[1.4fr_1fr]">
+          <div className="space-y-8 md:space-y-10">
             <div>
-              <h2 className="mb-4 font-display text-3xl">Your details</h2>
+              <h2 className="mb-4 font-display text-2xl sm:text-3xl">Your details</h2>
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="text-sm">
+                <label className="text-sm font-medium">
                   Full name
                   <input
                     required
+                    name="name"
+                    autoComplete="name"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     className={input}
                   />
                 </label>
-                <label className="text-sm">
+                <label className="text-sm font-medium">
                   Email
                   <input
                     required
+                    name="email"
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     className={input}
                   />
                 </label>
-                <label className="text-sm">
+                <label className="text-sm font-medium">
                   Phone
                   <input
                     required
+                    name="tel"
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="e.g. 0244123456"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     className={input}
                   />
                 </label>
-                <label className="text-sm">
+                <label className="text-sm font-medium">
                   City
                   <input
                     required
+                    name="city"
+                    autoComplete="address-level2"
+                    placeholder="e.g. Accra"
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
                     className={input}
                   />
                 </label>
-                <label className="text-sm sm:col-span-2">
+                <label className="text-sm font-medium sm:col-span-2">
                   Delivery address
                   <textarea
                     required
+                    name="address"
+                    autoComplete="street-address"
+                    rows={2}
+                    placeholder="Street, landmark, digital address (e.g. GA-123-4567)"
                     value={form.address}
                     onChange={(e) => setForm({ ...form, address: e.target.value })}
                     className={input}
                   />
                 </label>
-                <label className="text-sm sm:col-span-2">
+                <label className="text-sm font-medium sm:col-span-2">
                   Note (optional)
                   <textarea
+                    name="note"
+                    rows={2}
+                    placeholder="Special delivery instructions, gate code, etc."
                     value={form.note}
                     onChange={(e) => setForm({ ...form, note: e.target.value })}
                     className={input}
@@ -234,7 +315,7 @@ function Checkout() {
             </div>
 
             <div>
-              <h2 className="mb-4 font-display text-3xl">Payment method</h2>
+              <h2 className="mb-4 font-display text-2xl sm:text-3xl">Payment method</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {methods.map((mth) => {
                   const Icon = mth.icon;
@@ -385,7 +466,7 @@ function Checkout() {
             {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
             <button
               disabled={busy || closed || !lines.length}
-              className="mt-6 w-full rounded-full bg-primary py-4 font-medium text-primary-foreground disabled:opacity-40"
+              className="mt-6 flex w-full min-h-[48px] items-center justify-center rounded-full bg-primary py-4 px-6 font-medium text-primary-foreground shadow-sm transition active:scale-[0.99] disabled:opacity-40"
             >
               {busy
                 ? "Placing order…"

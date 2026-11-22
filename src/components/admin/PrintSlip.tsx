@@ -135,3 +135,4 @@ export function openPrintSlip(order: OrderFull) {
   win.document.write(buildSlipHTML(order));
   win.document.close();
 }
+
