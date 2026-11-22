@@ -50,6 +50,17 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const url = new URL(request.url);
+      if (url.pathname.startsWith("/__l5e/")) {
+        const target = new URL(
+          url.pathname + url.search,
+          "https://da1eaa2a-493a-4d4c-aebf-338b6c36d890.lovableproject.com",
+        );
+        return await fetch(target.toString(), {
+          headers: request.headers,
+        });
+      }
+
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
