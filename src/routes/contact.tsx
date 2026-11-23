@@ -124,10 +124,10 @@ function Contact() {
               <MessageCircle className="mb-5 h-8 w-8 text-[#25D366]" />
               <p className="font-display text-3xl">Chat on WhatsApp</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Get quick answers to product questions and order help right on WhatsApp.
+                Get quick answers to product questions and order help right on WhatsApp (+233 55 343 9161).
               </p>
               <a
-                href="https://wa.me/233240000000"
+                href="https://wa.me/233553439161"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-medium text-white shadow-soft transition hover:scale-105"

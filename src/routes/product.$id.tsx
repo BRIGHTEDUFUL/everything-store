@@ -19,23 +19,25 @@ export const Route = createFileRoute("/product/$id")({
       const rows = await new ConvexHttpClient(CONVEX_URL).query(listProductsRef, {});
       const i = rows.findIndex((r) => r.slug === params.id);
       const row = rows[i]; if (row) return toProduct(row, i);
-    } catch {}
+    } catch { }
     throw notFound();
   },
-  head: ({ loaderData }) => ({ meta: [
+  head: ({ loaderData }) => ({
+    meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-    { title: loaderData ? `${loaderData.name} — Akoma Market` : "Product — Akoma Market" },
-    { name: "description", content: loaderData?.blurb ?? "Shop at Akoma Market — curated with heart." },
-    { property: "og:title", content: loaderData?.name ?? "Akoma Market" },
-    { property: "og:description", content: loaderData?.blurb ?? "Shop at Akoma Market — curated with heart." },
-    ...(loaderData?.image
-      ? [
+      { title: loaderData ? `${loaderData.name} — Akoma Market` : "Product — Akoma Market" },
+      { name: "description", content: loaderData?.blurb ?? "Shop at Akoma Market — curated with heart." },
+      { property: "og:title", content: loaderData?.name ?? "Akoma Market" },
+      { property: "og:description", content: loaderData?.blurb ?? "Shop at Akoma Market — curated with heart." },
+      ...(loaderData?.image
+        ? [
           { property: "og:image", content: loaderData.image },
           { name: "twitter:image", content: loaderData.image },
         ]
-      : []),
-  ] }),
+        : []),
+    ]
+  }),
   component: ProductPage,
 });
 
@@ -51,7 +53,7 @@ function ProductPage() {
   useEffect(() => {
     q(api.reviews.listForProduct, { productSlug: p.id })
       .then((rows: any) => setReviews(rows ?? []))
-      .catch(() => {});
+      .catch(() => { });
   }, [p.id]);
 
   const avgRating = reviews.length
@@ -130,9 +132,8 @@ function ProductPage() {
                       onClick={() => { setVariant(v.label); setQty(1); }}
                       disabled={v.stock <= 0}
                       aria-pressed={variant === v.label}
-                      className={`rounded-full border px-4 py-2 text-sm transition disabled:opacity-40 ${
-                        variant === v.label ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"
-                      }`}
+                      className={`rounded-full border px-4 py-2 text-sm transition disabled:opacity-40 ${variant === v.label ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"
+                        }`}
                     >
                       {v.label}
                       {v.priceDelta !== 0 && <span className="ml-1 opacity-60">{v.priceDelta > 0 ? `+${money(v.priceDelta)}` : `-${money(Math.abs(v.priceDelta))}`}</span>}
@@ -224,7 +225,7 @@ function ReviewsSection({
   useEffect(() => {
     q(api.reviews.listForProduct, { productSlug })
       .then((rows: any) => setReviews(rows ?? []))
-      .catch(() => {});
+      .catch(() => { });
   }, [productSlug]);
 
   const avg = reviews.length
@@ -266,11 +267,10 @@ function ReviewsSection({
           className={interactive ? "cursor-pointer p-0.5" : "cursor-default pointer-events-none"}
         >
           <Star
-            className={`h-5 w-5 transition ${
-              n <= (interactive ? hovered || value : value)
+            className={`h-5 w-5 transition ${n <= (interactive ? hovered || value : value)
                 ? "fill-accent text-accent"
                 : "text-muted-foreground/30"
-            }`}
+              }`}
           />
         </button>
       ))}

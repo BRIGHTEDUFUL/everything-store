@@ -11,6 +11,12 @@ import { useProducts } from "@/lib/products-store";
 import { useCustomerAuth } from "@/lib/customer-auth";
 import { BrandLogo } from "@/components/BrandLogo";
 
+function cleanWhatsAppUrl(raw: string) {
+  const digits = raw.replace(/[^0-9]/g, "");
+  const normalized = digits.startsWith("0") ? `233${digits.slice(1)}` : digits;
+  return `https://wa.me/${normalized || "233553439161"}`;
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const { ids } = useWishlist();
   const { customer } = useCustomerAuth();
@@ -18,7 +24,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const categories = useCategories();
   const products = useProducts();
   const [banner, setBanner] = useState("Free shipping over GH₵500 · 30-day returns");
-  const [whatsapp, setWhatsapp] = useState(import.meta.env['VITE_WHATSAPP_NUMBER'] || "+233240000000");
+  const [whatsapp, setWhatsapp] = useState(import.meta.env['VITE_WHATSAPP_NUMBER'] || "+233553439161");
   const [email, setEmail] = useState("");
   const [joined, setJoined] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -294,7 +300,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <div className="flex flex-wrap items-center gap-3">
                 {whatsapp && (
                   <a
-                    href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
+                    href={cleanWhatsAppUrl(whatsapp)}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="WhatsApp"
@@ -586,7 +592,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Floating WhatsApp button */}
       {whatsapp ? (
         <a
-          href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
+          href={cleanWhatsAppUrl(whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with us on WhatsApp"
