@@ -45,7 +45,7 @@ function OrderPage() {
     load();
     q(api.settings.get, {})
       .then((s: Settings | null) => setSettings(s))
-      .catch(() => {});
+      .catch(() => { });
   }, [id]);
 
   useEffect(() => {
