@@ -3,7 +3,15 @@ import { v } from "convex/values";
 import { assertOwner } from "./auth";
 import { log } from "./audit";
 
-export const get = query({ args: {}, handler: async (ctx) => ctx.db.query("settings").first() });
+export const get = query({
+  args: {},
+  handler: async (ctx) => {
+    const s = await ctx.db.query("settings").first();
+    if (!s) return null;
+    const { ownerKeyHash, ...rest } = s;
+    return { ...rest, hasCustomOwnerKey: Boolean(ownerKeyHash) };
+  },
+});
 
 export const update = mutation({
   args: {

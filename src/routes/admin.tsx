@@ -145,6 +145,7 @@ function Admin() {
     try {
       const t = await m(api.admin.loginWithCredentials, { email: em, password: pw });
       sessionStorage.setItem("adminToken", t);
+      sessionStorage.setItem("adminEmail", em.trim().toLowerCase());
       setToken(t);
       setPassword("");
       setOk(true);
@@ -328,6 +329,7 @@ function Admin() {
       k={token}
       logout={() => {
         sessionStorage.removeItem("adminToken");
+        sessionStorage.removeItem("adminEmail");
         setOk(false);
         setKey("");
         setToken("");

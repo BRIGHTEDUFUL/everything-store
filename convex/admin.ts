@@ -53,12 +53,29 @@ export const login = mutation({
   args: { key: v.string() },
   handler: async (ctx, { key }) => {
     if (isLimited(key)) throw new Error("Too many attempts, try again later");
-    try {
-      await assertOwner(key);
-    } catch (e) {
-      recordFailure(key);
-      throw e;
+    const settings = await ctx.db.query("settings").first();
+    const hasCustomOwnerKey = Boolean(settings?.ownerKeyHash);
+
+    let ok = false;
+    if (hasCustomOwnerKey) {
+      const envKey = process.env["ADMIN_KEY"];
+      ok =
+        hashPassword(key) === settings!.ownerKeyHash ||
+        Boolean(envKey && key === envKey);
+      if (!ok) {
+        recordFailure(key);
+        throw new Error("Wrong owner key");
+      }
+    } else {
+      try {
+        await assertOwner(key);
+        ok = true;
+      } catch (e) {
+        recordFailure(key);
+        throw e;
+      }
     }
+
     await log(ctx, {
       action: "admin.login",
       targetType: "session",
@@ -76,10 +93,6 @@ export const loginWithCredentials = mutation({
   handler: async (ctx, { email, password }) => {
     const cleanEmail = email.trim().toLowerCase();
     if (isLimited(cleanEmail)) throw new Error("Too many attempts, try again later");
-
-    const isEnvAdmin =
-      cleanEmail === "admin@everydaystore.com" &&
-      (password === "EverydayAdmin2026!" || (process.env["ADMIN_KEY"] && password === process.env["ADMIN_KEY"]));
 
     const customer = await ctx.db
       .query("customers")
@@ -104,6 +117,15 @@ export const loginWithCredentials = mutation({
       customer.passwordHash &&
       customer.passwordHash === hashPassword(password));
 
+    // Only allow the default fallback password if the default admin account has no custom passwordHash yet
+    const hasCustomPasswordOnDefault =
+      cleanEmail === "admin@everydaystore.com" && Boolean(customer?.passwordHash);
+
+    const isEnvAdmin =
+      cleanEmail === "admin@everydaystore.com" &&
+      ((!hasCustomPasswordOnDefault && password === "EverydayAdmin2026!") ||
+        Boolean(process.env["ADMIN_KEY"] && password === process.env["ADMIN_KEY"]));
+
     if (!isEnvAdmin && !isCustomerAdmin) {
       recordFailure(cleanEmail);
       throw new Error("Invalid admin email or password");
@@ -117,6 +139,120 @@ export const loginWithCredentials = mutation({
     });
 
     return await issueSessionToken();
+  },
+});
+
+export const changePassword = mutation({
+  args: {
+    key: v.string(),
+    currentEmail: v.optional(v.string()),
+    newEmail: v.optional(v.string()),
+    newPassword: v.string(),
+  },
+  handler: async (ctx, { key, currentEmail, newEmail, newPassword }) => {
+    await assertOwner(key);
+    if (newPassword.length < 8) {
+      throw new Error("New password must be at least 8 characters");
+    }
+
+    const lookupEmail = (currentEmail?.trim() || "admin@everydaystore.com").toLowerCase();
+    const targetEmail = newEmail?.trim() ? newEmail.trim().toLowerCase() : lookupEmail;
+    if (!targetEmail.includes("@")) {
+      throw new Error("Please enter a valid email address");
+    }
+
+    const existing = await ctx.db
+      .query("customers")
+      .withIndex("by_email", (q) => q.eq("email", lookupEmail))
+      .first();
+
+    if (targetEmail !== lookupEmail) {
+      const conflict = await ctx.db
+        .query("customers")
+        .withIndex("by_email", (q) => q.eq("email", targetEmail))
+        .first();
+      if (conflict) {
+        throw new Error(`An account with email ${targetEmail} already exists`);
+      }
+    }
+
+    const now = Date.now();
+    const passwordHash = hashPassword(newPassword);
+
+    if (existing) {
+      const tags = Array.from(new Set([...(existing.tags ?? []), "admin"]));
+      await ctx.db.patch(existing._id, {
+        email: targetEmail,
+        role: "admin",
+        tags,
+        passwordHash,
+        updatedAt: now,
+      });
+    } else {
+      await ctx.db.insert("customers", {
+        email: targetEmail,
+        name: "Store Administrator",
+        phone: "",
+        address: "",
+        city: "",
+        role: "admin",
+        status: "active",
+        tags: ["admin"],
+        ordersCount: 0,
+        totalSpent: 0,
+        passwordHash,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    await log(ctx, {
+      actor: targetEmail,
+      action: "admin.password_change",
+      targetType: "session",
+      summary:
+        targetEmail !== lookupEmail
+          ? `Updated admin email to ${targetEmail} and changed password`
+          : `Changed admin password for ${targetEmail}`,
+    });
+
+    return { email: targetEmail };
+  },
+});
+
+export const changeOwnerKey = mutation({
+  args: {
+    key: v.string(),
+    newOwnerKey: v.string(),
+  },
+  handler: async (ctx, { key, newOwnerKey }) => {
+    await assertOwner(key);
+    if (newOwnerKey.trim().length < 8) {
+      throw new Error("Owner key must be at least 8 characters");
+    }
+
+    const ownerKeyHash = hashPassword(newOwnerKey.trim());
+    const cur = await ctx.db.query("settings").first();
+    if (cur) {
+      await ctx.db.patch(cur._id, { ownerKeyHash });
+    } else {
+      await ctx.db.insert("settings", {
+        storeName: "Akoma Market",
+        banner: "Free shipping over GH₵500 · 30-day returns",
+        freeShipping: 500,
+        lowStockDefault: 5,
+        open: true,
+        ownerKeyHash,
+      });
+    }
+
+    await log(ctx, {
+      action: "admin.owner_key_change",
+      targetType: "settings",
+      summary: "Updated custom Owner Key",
+    });
+
+    return { updated: true };
   },
 });
 

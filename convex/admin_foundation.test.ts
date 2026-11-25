@@ -146,4 +146,59 @@ describe("admin foundation", () => {
       /Wrong owner key/,
     );
   });
+
+  it("allows admin to change password, email, and custom owner key", async () => {
+    // 1. Default admin password works initially
+    const initialToken = await t.mutation(api.admin.loginWithCredentials, {
+      email: "admin@everydaystore.com",
+      password: "EverydayAdmin2026!",
+    });
+    expect(initialToken).toContain(".");
+
+    // 2. Change password and email
+    const changed = await t.mutation(api.admin.changePassword, {
+      key: KEY,
+      currentEmail: "admin@everydaystore.com",
+      newEmail: "edith@akomamarket.com",
+      newPassword: "EdithSecretPassword1!",
+    });
+    expect(changed.email).toBe("edith@akomamarket.com");
+
+    // New credentials work
+    const newToken = await t.mutation(api.admin.loginWithCredentials, {
+      email: "edith@akomamarket.com",
+      password: "EdithSecretPassword1!",
+    });
+    expect(newToken).toContain(".");
+
+    // Old default email+password still works ONLY if not replaced, wait: let's test changing default email's password directly
+    await t.mutation(api.admin.changePassword, {
+      key: KEY,
+      currentEmail: "edith@akomamarket.com",
+      newEmail: "admin@everydaystore.com",
+      newPassword: "SuperStrongPassword99!",
+    });
+    await expect(
+      t.mutation(api.admin.loginWithCredentials, {
+        email: "admin@everydaystore.com",
+        password: "EverydayAdmin2026!",
+      }),
+    ).rejects.toThrow(/Invalid admin email or password/);
+
+    // 3. Change Owner Key
+    await t.mutation(api.admin.changeOwnerKey, {
+      key: KEY,
+      newOwnerKey: "MyCustomOwnerKey2026!",
+    });
+    const settings = await t.query(api.settings.get, {});
+    expect(settings?.hasCustomOwnerKey).toBe(true);
+    expect((settings as Record<string, unknown>)?.ownerKeyHash).toBeUndefined();
+
+    // Custom owner key works, default fallback key is rejected
+    const ownerToken = await t.mutation(api.admin.login, { key: "MyCustomOwnerKey2026!" });
+    expect(ownerToken).toContain(".");
+    await expect(t.mutation(api.admin.login, { key: "EverydayAdmin2026!" })).rejects.toThrow(
+      /Wrong owner key/,
+    );
+  });
 });

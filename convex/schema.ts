@@ -190,6 +190,7 @@ export default defineSchema({
     facebook: v.optional(v.string()),
     twitter: v.optional(v.string()),
     youtube: v.optional(v.string()),
+    ownerKeyHash: v.optional(v.string()),
   }),
   suppliers: defineTable({
     name: v.string(),

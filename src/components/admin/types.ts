@@ -158,6 +158,7 @@ export type SettingsFull = {
   announcement?: string | undefined;
   taxRate?: number | undefined;
   maintenanceMode?: boolean | undefined;
+  alertEmail?: string | undefined;
   instagram?: string | undefined;
   tiktok?: string | undefined;
   facebook?: string | undefined;
@@ -206,6 +207,7 @@ export const defaultSettings: SettingsFull = {
   announcement: "",
   taxRate: 0,
   maintenanceMode: false,
+  alertEmail: "",
   instagram: "",
   tiktok: "",
   facebook: "",

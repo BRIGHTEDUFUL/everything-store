@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { ImagePlus } from "lucide-react";
+import { ImagePlus, KeyRound, ShieldCheck } from "lucide-react";
 import { api, m, q, uploadPhoto, type ArgsOf } from "@/lib/admin-api";
 import type { Run, SettingsFull } from "./types";
 import { clean, defaultSettings, errMsg } from "./types";
 import {
+  Badge,
   btnAltCls,
   btnCls,
   cardCls,
@@ -16,14 +17,36 @@ import {
 
 export default function Settings({ k, run }: { k: string; run: Run }) {
   const [s, setS] = useState<SettingsFull>(defaultSettings);
+  const [hasCustomOwnerKey, setHasCustomOwnerKey] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+
+  // Admin email & password form
+  const [adminEmail, setAdminEmail] = useState(() =>
+    typeof window !== "undefined"
+      ? sessionStorage.getItem("adminEmail") || "admin@everydaystore.com"
+      : "admin@everydaystore.com",
+  );
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [pwErr, setPwErr] = useState("");
+
+  // Owner Key form
+  const [newOwnerKey, setNewOwnerKey] = useState("");
+  const [confirmOwnerKey, setConfirmOwnerKey] = useState("");
+  const [showKey, setShowKey] = useState(false);
+  const [keyErr, setKeyErr] = useState("");
 
   useEffect(() => {
     let live = true;
     q(api.settings.get, {})
-      .then((r: SettingsFull | null) => {
-        if (live && r) setS((prev) => ({ ...prev, ...r }));
+      .then((r: (SettingsFull & { hasCustomOwnerKey?: boolean }) | null) => {
+        if (live && r) {
+          setHasCustomOwnerKey(Boolean(r.hasCustomOwnerKey));
+          setS((prev) => ({ ...prev, ...r }));
+        }
       })
       .catch((e) => {
         if (live) setErr(errMsg(e));
@@ -55,9 +78,15 @@ export default function Settings({ k, run }: { k: string; run: Run }) {
         onSubmit={(e) => {
           e.preventDefault();
           void run(async () => {
+            const raw = s as unknown as Record<string, unknown>;
+            const { _id, _creationTime, hasCustomOwnerKey: _ignoredFlag, ownerKeyHash: _ignoredHash, ...rest } = raw;
+            void _id;
+            void _creationTime;
+            void _ignoredFlag;
+            void _ignoredHash;
             await m(api.settings.update, {
               key: k,
-              ...clean(s as unknown as Record<string, unknown>),
+              ...clean(rest),
             } as ArgsOf<typeof api.settings.update>);
           }, "Settings saved");
         }}
@@ -296,6 +325,20 @@ export default function Settings({ k, run }: { k: string; run: Run }) {
           </div>
         </div>
 
+        <div className={`${cardCls} space-y-4 p-6`}>
+          <h3 className="font-display text-2xl">Notifications</h3>
+          <label className={labelCls}>
+            Order & low-stock alert email
+            <input
+              type="email"
+              value={s.alertEmail ?? ""}
+              onChange={(e) => set("alertEmail", e.target.value)}
+              className={inputCls}
+              placeholder="owner@akomamarket.com"
+            />
+          </label>
+        </div>
+
         {err && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{err}</p>}
 
         <div className="flex justify-end">
@@ -304,6 +347,205 @@ export default function Settings({ k, run }: { k: string; run: Run }) {
           </button>
         </div>
       </form>
+
+      {/* Admin Security: Change Password / Email & Owner Key */}
+      <div className="mt-8 max-w-3xl space-y-5">
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setPwErr("");
+            if (newPassword.length < 8) {
+              setPwErr("Password must be at least 8 characters.");
+              return;
+            }
+            if (newPassword !== confirmPassword) {
+              setPwErr("Passwords do not match.");
+              return;
+            }
+            const ok = await run(async () => {
+              const res = await m(api.admin.changePassword, {
+                key: k,
+                currentEmail: adminEmail.trim(),
+                newEmail: newAdminEmail.trim() || undefined,
+                newPassword,
+              });
+              if (res?.email) {
+                setAdminEmail(res.email);
+                if (typeof window !== "undefined") {
+                  sessionStorage.setItem("adminEmail", res.email);
+                }
+              }
+            }, "Admin password updated");
+            if (ok) {
+              setNewAdminEmail("");
+              setNewPassword("");
+              setConfirmPassword("");
+            }
+          }}
+          className={`${cardCls} space-y-4 p-6`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="flex items-center gap-2 font-display text-2xl">
+                <KeyRound className="h-5 w-5 text-accent" /> Admin Login Credentials
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Change your Admin Console email or password. Updating this overrides the default password.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={labelCls}>
+              Current admin email
+              <input
+                type="email"
+                required
+                value={adminEmail}
+                onChange={(e) => setAdminEmail(e.target.value)}
+                className={inputCls}
+                placeholder="admin@everydaystore.com"
+              />
+            </label>
+            <label className={labelCls}>
+              New admin email (optional)
+              <input
+                type="email"
+                value={newAdminEmail}
+                onChange={(e) => setNewAdminEmail(e.target.value)}
+                className={inputCls}
+                placeholder="Leave blank to keep current"
+              />
+            </label>
+            <label className={labelCls}>
+              <span className="flex items-center justify-between">
+                <span>New password (min 8 chars)</span>
+                <button
+                  type="button"
+                  onClick={() => setShowPw((v) => !v)}
+                  className="text-[11px] text-accent hover:underline"
+                >
+                  {showPw ? "Hide" : "Show"}
+                </button>
+              </span>
+              <input
+                type={showPw ? "text" : "password"}
+                required
+                minLength={8}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className={inputCls}
+                placeholder="Enter new password"
+              />
+            </label>
+            <label className={labelCls}>
+              Confirm new password
+              <input
+                type={showPw ? "text" : "password"}
+                required
+                minLength={8}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className={inputCls}
+                placeholder="Re-enter new password"
+              />
+            </label>
+          </div>
+
+          {pwErr && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{pwErr}</p>}
+
+          <div className="flex justify-end">
+            <button type="submit" className={btnCls}>
+              Update Admin Password
+            </button>
+          </div>
+        </form>
+
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setKeyErr("");
+            if (newOwnerKey.trim().length < 8) {
+              setKeyErr("Owner key must be at least 8 characters.");
+              return;
+            }
+            if (newOwnerKey !== confirmOwnerKey) {
+              setKeyErr("Owner keys do not match.");
+              return;
+            }
+            const ok = await run(async () => {
+              await m(api.admin.changeOwnerKey, {
+                key: k,
+                newOwnerKey: newOwnerKey.trim(),
+              });
+              setHasCustomOwnerKey(true);
+            }, "Owner key updated");
+            if (ok) {
+              setNewOwnerKey("");
+              setConfirmOwnerKey("");
+            }
+          }}
+          className={`${cardCls} space-y-4 p-6`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="flex items-center gap-2 font-display text-2xl">
+                <ShieldCheck className="h-5 w-5 text-accent" /> Owner Key
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Set a custom private Owner Key for quick sign-in. Once set, the default fallback key is disabled.
+              </p>
+            </div>
+            <Badge tone={hasCustomOwnerKey ? "success" : "warn"}>
+              {hasCustomOwnerKey ? "Custom Key Active" : "Default Key Active"}
+            </Badge>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={labelCls}>
+              <span className="flex items-center justify-between">
+                <span>New Owner Key (min 8 chars)</span>
+                <button
+                  type="button"
+                  onClick={() => setShowKey((v) => !v)}
+                  className="text-[11px] text-accent hover:underline"
+                >
+                  {showKey ? "Hide" : "Show"}
+                </button>
+              </span>
+              <input
+                type={showKey ? "text" : "password"}
+                required
+                minLength={8}
+                value={newOwnerKey}
+                onChange={(e) => setNewOwnerKey(e.target.value)}
+                className={inputCls}
+                placeholder="Enter custom owner key"
+              />
+            </label>
+            <label className={labelCls}>
+              Confirm Owner Key
+              <input
+                type={showKey ? "text" : "password"}
+                required
+                minLength={8}
+                value={confirmOwnerKey}
+                onChange={(e) => setConfirmOwnerKey(e.target.value)}
+                className={inputCls}
+                placeholder="Re-enter owner key"
+              />
+            </label>
+          </div>
+
+          {keyErr && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{keyErr}</p>}
+
+          <div className="flex justify-end">
+            <button type="submit" className={btnAltCls}>
+              Update Owner Key
+            </button>
+          </div>
+        </form>
+      </div>
     </Panel>
   );
 }
