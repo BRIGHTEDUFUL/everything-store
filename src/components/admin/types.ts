@@ -158,6 +158,11 @@ export type SettingsFull = {
   announcement?: string | undefined;
   taxRate?: number | undefined;
   maintenanceMode?: boolean | undefined;
+  instagram?: string | undefined;
+  tiktok?: string | undefined;
+  facebook?: string | undefined;
+  twitter?: string | undefined;
+  youtube?: string | undefined;
 };
 
 export type AdminData = {
@@ -201,6 +206,11 @@ export const defaultSettings: SettingsFull = {
   announcement: "",
   taxRate: 0,
   maintenanceMode: false,
+  instagram: "",
+  tiktok: "",
+  facebook: "",
+  twitter: "",
+  youtube: "",
 };
 
 // A new product has no Convex id yet; the editor only sends `id` when editing.

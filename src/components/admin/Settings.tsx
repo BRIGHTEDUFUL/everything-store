@@ -240,6 +240,62 @@ export default function Settings({ k, run }: { k: string; run: Run }) {
           </label>
         </div>
 
+        <div className={`${cardCls} space-y-4 p-6`}>
+          <div>
+            <h3 className="font-display text-2xl">Social media links</h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Add your social profile URLs. Any link left blank will be hidden across the storefront.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={labelCls}>
+              Instagram URL
+              <input
+                value={s.instagram ?? ""}
+                onChange={(e) => set("instagram", e.target.value)}
+                className={inputCls}
+                placeholder="https://instagram.com/akomamarket"
+              />
+            </label>
+            <label className={labelCls}>
+              TikTok URL
+              <input
+                value={s.tiktok ?? ""}
+                onChange={(e) => set("tiktok", e.target.value)}
+                className={inputCls}
+                placeholder="https://tiktok.com/@akomamarket"
+              />
+            </label>
+            <label className={labelCls}>
+              Facebook URL
+              <input
+                value={s.facebook ?? ""}
+                onChange={(e) => set("facebook", e.target.value)}
+                className={inputCls}
+                placeholder="https://facebook.com/akomamarket"
+              />
+            </label>
+            <label className={labelCls}>
+              X (Twitter) URL
+              <input
+                value={s.twitter ?? ""}
+                onChange={(e) => set("twitter", e.target.value)}
+                className={inputCls}
+                placeholder="https://x.com/akomamarket"
+              />
+            </label>
+            <label className={labelCls}>
+              YouTube URL
+              <input
+                value={s.youtube ?? ""}
+                onChange={(e) => set("youtube", e.target.value)}
+                className={inputCls}
+                placeholder="https://youtube.com/@akomamarket"
+              />
+            </label>
+          </div>
+        </div>
+
         {err && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{err}</p>}
 
         <div className="flex justify-end">

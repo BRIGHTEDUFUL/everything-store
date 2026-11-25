@@ -25,6 +25,11 @@ export const update = mutation({
     taxRate: v.optional(v.number()),
     maintenanceMode: v.optional(v.boolean()),
     alertEmail: v.optional(v.string()),
+    instagram: v.optional(v.string()),
+    tiktok: v.optional(v.string()),
+    facebook: v.optional(v.string()),
+    twitter: v.optional(v.string()),
+    youtube: v.optional(v.string()),
   },
   handler: async (ctx, { key, ...s }) => {
     await assertOwner(key);

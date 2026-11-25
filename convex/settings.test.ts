@@ -44,6 +44,26 @@ describe("settings.update", () => {
     });
   });
 
+  it("persists and clears social media links", async () => {
+    await t.mutation(api.settings.update, {
+      key: KEY,
+      storeName: "Everything Store",
+      banner: "Welcome",
+      freeShipping: 500,
+      lowStockDefault: 5,
+      open: true,
+      instagram: "https://instagram.com/akomamarket",
+      tiktok: "https://tiktok.com/@akomamarket",
+      facebook: "",
+    });
+
+    expect(await t.query(api.settings.get, {})).toMatchObject({
+      instagram: "https://instagram.com/akomamarket",
+      tiktok: "https://tiktok.com/@akomamarket",
+      facebook: "",
+    });
+  });
+
   it("requires the owner key", async () => {
     await expect(
       t.mutation(api.settings.update, {

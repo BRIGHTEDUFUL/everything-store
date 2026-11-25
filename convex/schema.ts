@@ -185,6 +185,11 @@ export default defineSchema({
     taxRate: v.optional(v.number()),
     maintenanceMode: v.optional(v.boolean()),
     alertEmail: v.optional(v.string()),
+    instagram: v.optional(v.string()),
+    tiktok: v.optional(v.string()),
+    facebook: v.optional(v.string()),
+    twitter: v.optional(v.string()),
+    youtube: v.optional(v.string()),
   }),
   suppliers: defineTable({
     name: v.string(),

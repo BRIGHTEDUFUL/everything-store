@@ -87,6 +87,11 @@ export type Settings = {
   announcement?: string;
   taxRate?: number;
   maintenanceMode?: boolean;
+  instagram?: string;
+  tiktok?: string;
+  facebook?: string;
+  twitter?: string;
+  youtube?: string;
 };
 export type Lead = {
   _id: string;
