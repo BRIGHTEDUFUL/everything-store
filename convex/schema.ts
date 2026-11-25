@@ -92,12 +92,18 @@ export default defineSchema({
     city: v.string(),
     note: v.optional(v.string()),
     tags: v.optional(v.array(v.string())),
+    role: v.optional(
+      v.union(v.literal("customer"), v.literal("staff"), v.literal("manager"), v.literal("admin"))
+    ),
+    status: v.optional(v.union(v.literal("active"), v.literal("suspended"))),
     ordersCount: v.number(),
     totalSpent: v.number(),
     passwordHash: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
-  }).index("by_email", ["email"]),
+  })
+    .index("by_email", ["email"])
+    .index("by_role", ["role"]),
   orders: defineTable({
     reference: v.string(),
     customerId: v.optional(v.id("customers")),

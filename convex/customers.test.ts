@@ -139,4 +139,88 @@ describe("customers admin operations", () => {
       t.mutation(api.customers.setNote, { key: "wrong", id: buyer._id, note: "nope" }),
     ).rejects.toThrow(/Wrong owner key/);
   });
+
+  it("creates accounts, promotes/demotes roles, resets passwords, suspends, and deletes", async () => {
+    // 1. Create a new staff account directly
+    const staffId = await t.mutation(api.customers.createAccount, {
+      key: KEY,
+      email: "staff@akomamarket.com",
+      name: "Ama Staff",
+      role: "staff",
+      password: "Password123!",
+    });
+    const staff = await t.run((ctx) => ctx.db.get(staffId));
+    expect(staff?.role).toBe("staff");
+    expect(staff?.tags).toContain("staff");
+    expect(staff?.status).toBe("active");
+    expect(staff?.passwordHash).toBeTruthy();
+
+    // Staff can log into admin console
+    const adminSession = await t.mutation(api.admin.loginWithCredentials, {
+      email: "staff@akomamarket.com",
+      password: "Password123!",
+    });
+    expect(adminSession).toContain(".");
+
+    // 2. Promote buyer to admin with an initial password
+    const buyer = await customerByEmail(t, base.email);
+    if (!buyer) throw new Error("buyer missing");
+    await t.mutation(api.customers.setRole, {
+      key: KEY,
+      id: buyer._id,
+      role: "admin",
+      initialPassword: "NewAdminPass99!",
+    });
+    const promoted = await t.run((ctx) => ctx.db.get(buyer._id));
+    expect(promoted?.role).toBe("admin");
+    expect(promoted?.tags).toContain("admin");
+
+    // Promoted buyer can log into admin console
+    const promotedToken = await t.mutation(api.admin.loginWithCredentials, {
+      email: base.email,
+      password: "NewAdminPass99!",
+    });
+    expect(promotedToken).toContain(".");
+
+    // 3. Reset password invalidates customer sessions
+    const custToken = await t.mutation(api.customerAuth.login, {
+      email: base.email,
+      password: "NewAdminPass99!",
+    });
+    expect(await t.query(api.customerAuth.me, { token: custToken })).not.toBeNull();
+
+    await t.mutation(api.customers.resetPassword, {
+      key: KEY,
+      id: buyer._id,
+      newPassword: "ResetPassword1!",
+    });
+    expect(await t.query(api.customerAuth.me, { token: custToken })).toBeNull();
+
+    // 4. Suspend blocks both storefront login and admin login
+    await t.mutation(api.customers.setStatus, {
+      key: KEY,
+      id: buyer._id,
+      status: "suspended",
+    });
+    await expect(
+      t.mutation(api.customerAuth.login, { email: base.email, password: "ResetPassword1!" }),
+    ).rejects.toThrow(/suspended/);
+    await expect(
+      t.mutation(api.admin.loginWithCredentials, { email: base.email, password: "ResetPassword1!" }),
+    ).rejects.toThrow(/suspended/);
+
+    // Reactivate restores access and demote removes admin tag
+    await t.mutation(api.customers.setStatus, { key: KEY, id: buyer._id, status: "active" });
+    await t.mutation(api.customers.setRole, { key: KEY, id: buyer._id, role: "customer" });
+    const demoted = await t.run((ctx) => ctx.db.get(buyer._id));
+    expect(demoted?.role).toBe("customer");
+    expect(demoted?.tags).not.toContain("admin");
+    await expect(
+      t.mutation(api.admin.loginWithCredentials, { email: base.email, password: "ResetPassword1!" }),
+    ).rejects.toThrow(/Invalid admin/);
+
+    // 5. Delete account removes customer
+    await t.mutation(api.customers.deleteAccount, { key: KEY, id: staffId });
+    expect(await t.run((ctx) => ctx.db.get(staffId))).toBeNull();
+  });
 });

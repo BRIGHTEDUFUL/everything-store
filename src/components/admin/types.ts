@@ -110,6 +110,9 @@ export type CategoryFull = {
   productCount: number;
 };
 
+export type CustomerRole = "customer" | "staff" | "manager" | "admin";
+export type CustomerStatus = "active" | "suspended";
+
 export type CustomerFull = {
   _id: string;
   email: string;
@@ -119,6 +122,9 @@ export type CustomerFull = {
   city: string;
   note?: string | undefined;
   tags?: string[] | undefined;
+  role?: CustomerRole | undefined;
+  status?: CustomerStatus | undefined;
+  hasPassword?: boolean | undefined;
   ordersCount: number;
   totalSpent: number;
   createdAt: number;

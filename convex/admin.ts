@@ -86,11 +86,23 @@ export const loginWithCredentials = mutation({
       .withIndex("by_email", (q) => q.eq("email", cleanEmail))
       .first();
 
+    if (customer && customer.status === "suspended") {
+      throw new Error("This account is suspended. Please contact the administrator.");
+    }
+
+    const hasStaffOrAdminPrivileges =
+      Boolean(customer?.tags?.includes("admin") ||
+      customer?.tags?.includes("staff") ||
+      customer?.tags?.includes("manager") ||
+      customer?.role === "admin" ||
+      customer?.role === "staff" ||
+      customer?.role === "manager");
+
     const isCustomerAdmin =
-      customer &&
-      customer.tags?.includes("admin") &&
+      Boolean(customer &&
+      hasStaffOrAdminPrivileges &&
       customer.passwordHash &&
-      customer.passwordHash === hashPassword(password);
+      customer.passwordHash === hashPassword(password));
 
     if (!isEnvAdmin && !isCustomerAdmin) {
       recordFailure(cleanEmail);

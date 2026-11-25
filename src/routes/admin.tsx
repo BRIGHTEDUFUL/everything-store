@@ -73,7 +73,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "products", label: "Products", icon: Package },
   { id: "categories", label: "Categories", icon: Tags },
   { id: "orders", label: "Orders", icon: ClipboardList },
-  { id: "customers", label: "Customers", icon: CircleUserRound },
+  { id: "customers", label: "Accounts & Customers", icon: CircleUserRound },
   { id: "inventory", label: "Inventory", icon: Warehouse },
   { id: "inbox", label: "Inbox", icon: Bell },
   { id: "activity", label: "Activity", icon: History },

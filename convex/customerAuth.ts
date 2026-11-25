@@ -83,6 +83,7 @@ export const login = mutation({
       .withIndex("by_email", (q) => q.eq("email", cleanEmail))
       .first();
     if (!customer || !customer.passwordHash) throw new Error("Invalid email or password");
+    if (customer.status === "suspended") throw new Error("Your account has been suspended. Please contact support.");
     const passwordHash = hashPassword(password);
     if (customer.passwordHash !== passwordHash) throw new Error("Invalid email or password");
     const token = generateToken();
@@ -107,7 +108,7 @@ export const me = query({
       .first();
     if (!session || session.expiresAt < Date.now()) return null;
     const customer = await ctx.db.get(session.customerId);
-    if (!customer) return null;
+    if (!customer || customer.status === "suspended") return null;
     return {
       _id: customer._id,
       email: customer.email,
@@ -116,6 +117,8 @@ export const me = query({
       address: customer.address,
       city: customer.city,
       tags: customer.tags ?? [],
+      role: (customer.role ?? (customer.tags?.includes("admin") ? "admin" : customer.tags?.includes("staff") ? "staff" : "customer")) as "customer" | "staff" | "manager" | "admin",
+      status: (customer.status ?? "active") as "active" | "suspended",
     };
   },
 });
