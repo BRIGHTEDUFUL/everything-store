@@ -4,6 +4,7 @@ import { ArrowLeft, Truck, Minus, Plus, Star } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { ProductCard } from "@/components/ProductCard";
 import { products, money, variantPrice, variantStock } from "@/lib/products";
+import { useCurrency } from "@/lib/currency-context";
 import { useCart } from "@/lib/cart";
 import { ConvexHttpClient } from "convex/browser";
 import { CONVEX_URL, listProductsRef, toProduct, useProducts } from "@/lib/products-store";
@@ -42,6 +43,7 @@ export const Route = createFileRoute("/product/$id")({
 });
 
 function ProductPage() {
+  useCurrency();
   const p = Route.useLoaderData();
   const { add } = useCart();
   const all = useProducts();

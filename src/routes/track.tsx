@@ -4,6 +4,7 @@ import { Search, Package, CheckCircle2, Clock, Truck, Copy, ExternalLink, Printe
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
 import { money } from "@/lib/products";
+import { useCurrency } from "@/lib/currency-context";
 import { api, q, type Order, type Settings } from "@/lib/admin-api";
 import { resolveProductImage } from "@/lib/category-images";
 import headphones from "@/assets/headphones.webp.asset.json";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/track")({
 });
 
 export function TrackPage() {
+  useCurrency();
   const [refInput, setRefInput] = useState("");
   const [emailInput, setEmailInput] = useState("");
   const [busy, setBusy] = useState(false);

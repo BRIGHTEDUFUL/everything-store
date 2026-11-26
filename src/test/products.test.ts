@@ -37,6 +37,11 @@ describe("money()", () => {
   it("keeps the sign for negative amounts", () => {
     expect(money(-50)).toBe("GH₵-50.00");
   });
+
+  it("formats with custom currency options", () => {
+    expect(money(1250.5, { symbol: "$", decimals: 2, locale: "en-US" })).toBe("$1,250.50");
+    expect(money(1250, { symbol: "CFA ", decimals: 0, locale: "fr-SN" })).toBe("CFA 1\u202f250");
+  });
 });
 
 describe("toSubunits()", () => {

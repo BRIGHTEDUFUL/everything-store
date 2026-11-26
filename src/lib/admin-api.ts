@@ -112,7 +112,7 @@ export type Order = {
   discount?: number;
   tax?: number;
   total: number;
-  currency: "GHS";
+  currency: string;
   amountInSubunits: number;
   paymentMethod: PaymentMethod;
   paymentStatus: "pending" | "paid" | "failed" | "refunded";

@@ -7,6 +7,7 @@ import { useProducts } from "@/lib/products-store";
 import { useCategories } from "@/lib/categories-store";
 import { isProductInCategory } from "@/lib/categories-store";
 import { money, type Product } from "@/lib/products";
+import { useCurrency } from "@/lib/currency-context";
 import { useCart } from "@/lib/cart";
 import headphones from "@/assets/headphones.webp.asset.json";
 
@@ -30,6 +31,7 @@ type Sort = "featured" | "newest" | "low" | "high" | "name";
 const PAGE = 8;
 
 function Shop() {
+  const currency = useCurrency();
   const products = useProducts();
   const categories = useCategories();
   const [cat, setCat] = useState("All");
@@ -189,8 +191,8 @@ function Shop() {
 
         {showFilters && (
           <div className="mt-6 grid gap-4 rounded-3xl bg-card p-6 sm:grid-cols-3">
-            <label className="text-sm">Minimum price (GHS)<input type="number" min="0" value={min} onChange={(e) => setMin(e.target.value)} placeholder="0" className={input} /></label>
-            <label className="text-sm">Maximum price (GHS)<input type="number" min="0" value={max} onChange={(e) => setMax(e.target.value)} placeholder="Any" className={input} /></label>
+            <label className="text-sm">Minimum price ({currency.code})<input type="number" min="0" value={min} onChange={(e) => setMin(e.target.value)} placeholder="0" className={input} /></label>
+            <label className="text-sm">Maximum price ({currency.code})<input type="number" min="0" value={max} onChange={(e) => setMax(e.target.value)} placeholder="Any" className={input} /></label>
             <label className="flex items-end gap-3 pb-2 text-sm"><input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" /> In stock only</label>
           </div>
         )}

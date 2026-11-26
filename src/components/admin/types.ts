@@ -164,6 +164,9 @@ export type SettingsFull = {
   facebook?: string | undefined;
   twitter?: string | undefined;
   youtube?: string | undefined;
+  currency?: string | undefined;
+  currencySymbol?: string | undefined;
+  currencyDecimals?: number | undefined;
 };
 
 export type AdminData = {
@@ -213,6 +216,9 @@ export const defaultSettings: SettingsFull = {
   facebook: "",
   twitter: "",
   youtube: "",
+  currency: "GHS",
+  currencySymbol: "GH₵",
+  currencyDecimals: 2,
 };
 
 // A new product has no Convex id yet; the editor only sends `id` when editing.

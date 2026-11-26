@@ -38,6 +38,9 @@ export const update = mutation({
     facebook: v.optional(v.string()),
     twitter: v.optional(v.string()),
     youtube: v.optional(v.string()),
+    currency: v.optional(v.string()),
+    currencySymbol: v.optional(v.string()),
+    currencyDecimals: v.optional(v.number()),
   },
   handler: async (ctx, { key, ...s }) => {
     await assertOwner(key);

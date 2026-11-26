@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { ImagePlus, KeyRound, ShieldCheck } from "lucide-react";
 import { api, m, q, uploadPhoto, type ArgsOf } from "@/lib/admin-api";
+import { CURRENCIES, getCurrencyByCode } from "@/lib/currencies";
+import { useCurrency } from "@/lib/currency-context";
 import type { Run, SettingsFull } from "./types";
 import { clean, defaultSettings, errMsg } from "./types";
 import {
@@ -16,6 +18,7 @@ import {
 } from "./ui";
 
 export default function Settings({ k, run }: { k: string; run: Run }) {
+  const { refresh: refreshCurrency } = useCurrency();
   const [s, setS] = useState<SettingsFull>(defaultSettings);
   const [hasCustomOwnerKey, setHasCustomOwnerKey] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -88,6 +91,7 @@ export default function Settings({ k, run }: { k: string; run: Run }) {
               key: k,
               ...clean(rest),
             } as ArgsOf<typeof api.settings.update>);
+            refreshCurrency();
           }, "Settings saved");
         }}
         className="max-w-3xl space-y-5"
@@ -169,9 +173,46 @@ export default function Settings({ k, run }: { k: string; run: Run }) {
 
         <div className={`${cardCls} space-y-4 p-6`}>
           <h3 className="font-display text-2xl">Pricing & shipping</h3>
+          {(() => {
+            const activeCur = getCurrencyByCode(s.currency);
+            return (
+              <div className="space-y-2">
+                <label className={labelCls}>
+                  Store currency
+                  <select
+                    value={activeCur.code}
+                    onChange={(e) => {
+                      const next = getCurrencyByCode(e.target.value);
+                      setS((prev) => ({
+                        ...prev,
+                        currency: next.code,
+                        currencySymbol: next.symbol,
+                        currencyDecimals: next.decimals,
+                      }));
+                    }}
+                    className={inputCls}
+                  >
+                    {CURRENCIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code} — {c.name} ({c.symbol.trim()})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Preview: {activeCur.symbol}1,250{activeCur.decimals > 0 ? `.${"0".repeat(activeCur.decimals)}` : ""}
+                  {!activeCur.paystackSupported && (
+                    <span className="ml-2 text-amber-600 dark:text-amber-400">
+                      · Note: Paystack does not support {activeCur.code}; use manual payment methods or a Paystack-supported currency.
+                    </span>
+                  )}
+                </p>
+              </div>
+            );
+          })()}
           <div className="grid gap-3 sm:grid-cols-2">
             <label className={labelCls}>
-              Free shipping from (GH₵)
+              Free shipping from ({s.currencySymbol || getCurrencyByCode(s.currency).symbol})
               <input
                 type="number"
                 step="any"
@@ -181,7 +222,7 @@ export default function Settings({ k, run }: { k: string; run: Run }) {
               />
             </label>
             <label className={labelCls}>
-              Flat shipping fee (GH₵)
+              Flat shipping fee ({s.currencySymbol || getCurrencyByCode(s.currency).symbol})
               <input
                 type="number"
                 step="any"

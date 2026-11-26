@@ -7,6 +7,7 @@ import { money } from "@/lib/products";
 import { useEffect, useRef, useState } from "react";
 import { api, m, q } from "@/lib/admin-api";
 import { useCategories } from "@/lib/categories-store";
+import { useCurrency } from "@/lib/currency-context";
 import { useProducts } from "@/lib/products-store";
 import { useCustomerAuth } from "@/lib/customer-auth";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -25,6 +26,7 @@ function normalizeSocialUrl(raw?: string): string | null {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  useCurrency();
   const { ids } = useWishlist();
   const { customer } = useCustomerAuth();
   const navigate = useNavigate();

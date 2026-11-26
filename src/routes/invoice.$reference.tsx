@@ -5,6 +5,7 @@ import { Shell } from "@/components/Shell";
 import { q } from "@/lib/admin-api";
 import { api } from "../../convex/_generated/api";
 import { money } from "@/lib/products";
+import { useCurrency } from "@/lib/currency-context";
 import type { Order } from "@/lib/admin-api";
 
 export const Route = createFileRoute("/invoice/$reference")({
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/invoice/$reference")({
 });
 
 function InvoicePage() {
+  useCurrency();
   const { reference } = Route.useParams();
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
 

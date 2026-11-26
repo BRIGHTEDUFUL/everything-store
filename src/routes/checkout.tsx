@@ -4,6 +4,7 @@ import { CreditCard, Smartphone, Landmark, Banknote, Check, Tag, X, ChevronDown,
 import { Shell } from "@/components/Shell";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/products";
+import { useCurrency } from "@/lib/currency-context";
 import { act, api, m, q, type PaymentMethod, type Settings } from "@/lib/admin-api";
 import { paymentDetails } from "@/lib/payment-info";
 
@@ -36,6 +37,7 @@ const input =
 
 function Checkout() {
   const { lines, total, clear } = useCart();
+  const currency = useCurrency();
   const navigate = useNavigate();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("paystack");
@@ -135,6 +137,7 @@ function Checkout() {
           amountInSubunits: result.amountInSubunits,
           email: form.email,
           returnUrl: `${window.location.origin}/order/${result.reference}?paystack=1`,
+          currency: result.currency,
         });
         clear();
         window.location.href = authorizationUrl;
@@ -475,7 +478,7 @@ function Checkout() {
                   : "Place order"}
             </button>
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              All amounts in Ghana Cedis (GHS).
+              All amounts in {currency.name} ({currency.code}).
             </p>
           </aside>
         </form>

@@ -55,7 +55,7 @@ const orderValidator = v.object({
   discount: v.optional(v.number()),
   tax: v.optional(v.number()),
   total: v.number(),
-  currency: v.literal("GHS"),
+  currency: v.string(),
   amountInSubunits: v.number(),
   paymentMethod,
   paymentStatus,
@@ -112,6 +112,7 @@ export const create = mutation({
     discount: v.optional(v.number()),
     shipping: v.number(),
     total: v.number(),
+    currency: v.string(),
     amountInSubunits: v.number(),
   }),
   handler: async (ctx, args) => {
@@ -188,7 +189,9 @@ export const create = mutation({
     const shipping = freeShippingPromo || discountedSubtotal >= freeShipping ? 0 : shippingFee;
     const tax = settings?.taxRate ? Math.round(discountedSubtotal * settings.taxRate * 100) / 100 : 0;
     const total = discountedSubtotal + shipping + tax;
-    const amountInSubunits = Math.round(total * 100);
+    const currency = settings?.currency || "GHS";
+    const decimals = settings?.currencyDecimals ?? 2;
+    const amountInSubunits = Math.round(total * 10 ** decimals);
     const reference = `EDY-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
     const customerId = await ctx.runMutation(internal.customers.upsertFromOrder, {
@@ -206,7 +209,7 @@ export const create = mutation({
       promoCode: appliedCode,
       tax,
       total,
-      currency: "GHS",
+      currency,
       amountInSubunits,
       paymentMethod: args.paymentMethod,
       paymentStatus: "pending",
@@ -243,7 +246,7 @@ export const create = mutation({
       await ctx.scheduler.runAfter(30 * 60 * 1000, internal.orders.expirePending, { reference });
     }
 
-    return { reference, subtotal, discount: discountAmount > 0 ? discountAmount : undefined, shipping, total, amountInSubunits };
+    return { reference, subtotal, discount: discountAmount > 0 ? discountAmount : undefined, shipping, total, currency, amountInSubunits };
   },
 });
 

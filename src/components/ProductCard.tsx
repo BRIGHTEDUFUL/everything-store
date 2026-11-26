@@ -3,8 +3,10 @@ import { Plus, Heart } from "lucide-react";
 import { useWishlist } from "@/lib/wishlist";
 import { useCart } from "@/lib/cart";
 import { money, type Product } from "@/lib/products";
+import { useCurrency } from "@/lib/currency-context";
 
 export function ProductCard({ p }: { p: Product }) {
+  useCurrency();
   const { add } = useCart();
   const w = useWishlist();
   const on = w.has(p.id);

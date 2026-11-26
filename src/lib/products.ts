@@ -62,8 +62,36 @@ export const products: Product[] = [
   { id: "gift-edit-box", name: "The Gift Edit", category: "Gifts", price: 450, image: gifts.url, tone: "bg-tone-blush", blurb: "A little box of good things, ready to give." },
 ];
 export const categories = ["All", ...Array.from(new Set(products.map((p) => p.category)))];
-export const money = (n: number) => `GH₵${n.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const toSubunits = (n: number) => Math.round(n * 100);
+
+export type MoneyOptions = {
+  symbol?: string;
+  decimals?: number;
+  locale?: string;
+};
+
+let activeCurrency: Required<MoneyOptions> = {
+  symbol: "GH₵",
+  decimals: 2,
+  locale: "en-GH",
+};
+
+export function setActiveCurrency(opts: Partial<MoneyOptions>) {
+  activeCurrency = {
+    symbol: opts.symbol ?? activeCurrency.symbol,
+    decimals: opts.decimals ?? activeCurrency.decimals,
+    locale: opts.locale ?? activeCurrency.locale,
+  };
+}
+
+export const money = (n: number, opts?: MoneyOptions) => {
+  const symbol = opts?.symbol ?? activeCurrency.symbol;
+  const decimals = opts?.decimals ?? activeCurrency.decimals;
+  const locale = opts?.locale ?? activeCurrency.locale;
+  return `${symbol}${n.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+};
+
+export const toSubunits = (n: number, decimals = activeCurrency.decimals) =>
+  Math.round(n * 10 ** decimals);
 
 export type Sort = "featured" | "low" | "high" | "name";
 export function filterProducts(list: Product[], q: string, cat: string, sort: Sort) {

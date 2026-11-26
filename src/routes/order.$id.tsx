@@ -4,6 +4,7 @@ import { Copy, Printer, Search, MessageCircle, CheckCircle2 } from "lucide-react
 import { toast } from "sonner";
 import { Shell } from "@/components/Shell";
 import { money } from "@/lib/products";
+import { useCurrency } from "@/lib/currency-context";
 import { act, api, q, type Order, type Settings } from "@/lib/admin-api";
 import { methodLabel, paymentDetails } from "@/lib/payment-info";
 import { resolveProductImage } from "@/lib/category-images";
@@ -31,6 +32,7 @@ const badge: Record<Order["paymentStatus"], string> = {
 };
 
 function OrderPage() {
+  useCurrency();
   const { id } = Route.useParams();
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
   const [settings, setSettings] = useState<Settings | null>(null);

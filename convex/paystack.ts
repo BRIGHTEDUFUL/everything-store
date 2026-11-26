@@ -16,6 +16,7 @@ export const initialize = action({
     amountInSubunits: v.number(),
     email: v.string(),
     returnUrl: v.string(),
+    currency: v.optional(v.string()),
   },
   returns: v.object({ authorizationUrl: v.string(), accessCode: v.string() }),
   handler: async (_ctx, args) => {
@@ -28,7 +29,7 @@ export const initialize = action({
       body: JSON.stringify({
         email: args.email,
         amount: args.amountInSubunits,
-        currency: "GHS",
+        currency: args.currency ?? "GHS",
         reference: args.reference,
         callback_url: args.returnUrl,
       }),
@@ -60,7 +61,7 @@ export const verify: any = action({
     const data = json.data;
     const paid =
       data.status === "success" &&
-      data.currency === "GHS" &&
+      data.currency === (order.currency || "GHS") &&
       data.amount === order.amountInSubunits;
     if (paid) {
       await ctx.runMutation(internal.orders.markPaid, { reference, amount: data.amount });

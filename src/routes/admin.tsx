@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useCustomerAuth } from "@/lib/customer-auth";
+import { useCurrency } from "@/lib/currency-context";
 import { BrandLogo } from "@/components/BrandLogo";
 import {
   BarChart3,
@@ -81,6 +82,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
 ];
 
 function Admin() {
+  useCurrency();
   const { customer } = useCustomerAuth();
   const [authMode, setAuthMode] = useState<"credentials" | "key">("credentials");
   const [email, setEmail] = useState("admin@everydaystore.com");

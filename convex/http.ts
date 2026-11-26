@@ -47,7 +47,7 @@ http.route({
     if (
       event.event === "charge.success" &&
       event.data?.status === "success" &&
-      event.data?.currency === "GHS"
+      typeof event.data?.currency === "string"
     ) {
       await ctx.runMutation(internal.orders.markPaid, {
         reference: event.data.reference,

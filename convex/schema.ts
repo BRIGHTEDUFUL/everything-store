@@ -124,7 +124,7 @@ export default defineSchema({
     promoCode: v.optional(v.string()),
     tax: v.optional(v.number()),
     total: v.number(),
-    currency: v.literal("GHS"),
+    currency: v.string(),
     amountInSubunits: v.number(),
     paymentMethod: v.union(
       v.literal("paystack"),
@@ -190,6 +190,9 @@ export default defineSchema({
     facebook: v.optional(v.string()),
     twitter: v.optional(v.string()),
     youtube: v.optional(v.string()),
+    currency: v.optional(v.string()),
+    currencySymbol: v.optional(v.string()),
+    currencyDecimals: v.optional(v.number()),
     ownerKeyHash: v.optional(v.string()),
   }),
   suppliers: defineTable({
