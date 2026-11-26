@@ -4,6 +4,7 @@ import { Shell } from "@/components/Shell";
 import { useCustomerAuth } from "@/lib/customer-auth";
 import { q, api } from "@/lib/admin-api";
 import { money } from "@/lib/products";
+import { useCurrency } from "@/lib/currency-context";
 import { resolveProductImage } from "@/lib/category-images";
 
 export const Route = createFileRoute("/account")({
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/account")({
 });
 
 function AccountPage() {
+  useCurrency();
   const { customer, token, logout, loading } = useCustomerAuth();
   const navigate = useNavigate();
   const [orders, setOrders] = useState<any[]>([]);

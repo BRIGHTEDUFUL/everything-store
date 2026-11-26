@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ImagePlus, Plus, Trash2 } from "lucide-react";
 import { uploadPhoto } from "@/lib/admin-api";
+import { useCurrency } from "@/lib/currency-context";
 import type { AdminProductFull, CategoryFull, Variant } from "./types";
 import { clean, docFields, errMsg, slugify } from "./types";
 import {
@@ -54,6 +55,8 @@ export default function ProductEditor({
   onClose: () => void;
   onSave: (payload: Record<string, unknown>) => Promise<boolean>;
 }) {
+  const currency = useCurrency();
+  const sym = currency.symbol.trim();
   const [f, setF] = useState<AdminProductFull>(product);
   const [tagsText, setTagsText] = useState((product.tags ?? []).join(", "));
   const [gallery, setGallery] = useState<string[]>(product.images ?? []);
@@ -258,9 +261,9 @@ export default function ProductEditor({
         {section === "pricing" && (
         <>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {num("price", "Price (GH₵)")}
-          {num("compareAtPrice", "Compare-at price (GH₵)")}
-          {num("cost", "Cost (private, GH₵)")}
+          {num("price", `Price (${sym})`)}
+          {num("compareAtPrice", `Compare-at price (${sym})`)}
+          {num("cost", `Cost (private, ${sym})`)}
           {num("stock", "Stock")}
           {num("lowStock", "Low-stock warning")}
           <label className={labelCls}>
@@ -423,7 +426,7 @@ export default function ProductEditor({
                   />
                 </label>
                 <label className={labelCls}>
-                  Price change (GH₵)
+                  Price change ({sym})
                   <input
                     type="number"
                     step="any"

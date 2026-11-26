@@ -7,6 +7,8 @@ import { CategorySection } from "@/components/CategorySection";
 import headphones from "@/assets/headphones.webp.asset.json";
 
 import { useProducts } from "@/lib/products-store";
+import { money } from "@/lib/products";
+import { useCurrency } from "@/lib/currency-context";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  useCurrency();
   const products = useProducts();
   const fresh = products.filter((p) => p.isNew).slice(0, 4);
   return (
@@ -71,7 +74,7 @@ function Index() {
 
       <section id="story" className="mx-auto mt-24 max-w-7xl px-5">
         <div className="grid gap-6 rounded-[2.5rem] bg-accent p-10 text-accent-foreground md:grid-cols-3 md:p-16">
-          {[[Truck, "Free shipping", "On every order over GH₵500."], [RotateCcw, "Easy returns", "30 days, no questions asked."], [ShieldCheck, "Secure checkout", "Pay securely with Paystack or MoMo."]].map(([Icon, t, d]: any) => (
+          {[[Truck, "Free shipping", `On every order over ${money(500)}.`], [RotateCcw, "Easy returns", "30 days, no questions asked."], [ShieldCheck, "Secure checkout", "Pay securely with Paystack or MoMo."]].map(([Icon, t, d]: any) => (
             <div key={t}><Icon className="mb-4 h-8 w-8" /><p className="font-display text-3xl">{t}</p><p className="mt-1">{d}</p></div>
           ))}
         </div>

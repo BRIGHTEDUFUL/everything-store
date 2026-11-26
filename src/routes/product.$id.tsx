@@ -116,7 +116,7 @@ function ProductPage() {
                 </a>
               )}
             </div>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-xs text-muted-foreground"><Truck className="h-4 w-4 text-accent" /> Free shipping over GH₵500 · 30-day returns</div>
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-xs text-muted-foreground"><Truck className="h-4 w-4 text-accent" /> Free shipping over {money(500)} · 30-day returns</div>
             <div className="mt-6 flex items-end gap-4">
               <p className="tabular text-3xl">{money(price)}</p>
               {p.compareAtPrice && <span className="tabular mb-1 text-lg text-muted-foreground line-through">{money(p.compareAtPrice)}</span>}
@@ -163,7 +163,7 @@ function ProductPage() {
               </AccordionItem>
               <AccordionItem value="shipping">
                 <AccordionTrigger className="py-5 text-base">Shipping & returns</AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">Free shipping over GH₵500, otherwise a flat GH₵50. 30 days to return an item in its original condition.</AccordionContent>
+                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">Free shipping over {money(500)}, otherwise a flat {money(50)}. 30 days to return an item in its original condition.</AccordionContent>
               </AccordionItem>
             </Accordion>
           </div>

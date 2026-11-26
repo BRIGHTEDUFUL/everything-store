@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Truck, RotateCcw, PackageCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
+import { money } from "@/lib/products";
+import { useCurrency } from "@/lib/currency-context";
 import headphones from "@/assets/headphones.webp.asset.json";
 
 export const Route = createFileRoute("/shipping")({
@@ -19,39 +21,39 @@ export const Route = createFileRoute("/shipping")({
   component: Shipping,
 });
 
-const blocks = [
-  {
-    icon: Truck,
-    title: "Delivery",
-    lines: [
-      "Free shipping on every order over GH₵500.",
-      "A flat GH₵50 shipping fee applies to smaller orders, shown at checkout.",
-      "Accra deliveries usually arrive in 1–2 working days; elsewhere in Ghana, 3–5 working days.",
-      "You'll see your order move from processing to shipped to delivered on your confirmation page.",
-    ],
-  },
-  {
-    icon: RotateCcw,
-    title: "Returns",
-    lines: [
-      "You have 30 days from delivery to return an item in its original condition.",
-      "Items marked as final sale or personalised can't be returned.",
-      "Contact us with your order reference and we'll arrange the return with you.",
-      "Refunds are sent back to the payment method you used where possible.",
-    ],
-  },
-  {
-    icon: PackageCheck,
-    title: "Order help",
-    lines: [
-      "Wrong item or something damaged? Tell us within 48 hours of delivery.",
-      "Include your order reference — it starts with EDY and is on your confirmation page.",
-      "We'll arrange a replacement or refund as quickly as we can.",
-    ],
-  },
-];
-
 function Shipping() {
+  useCurrency();
+  const blocks = [
+    {
+      icon: Truck,
+      title: "Delivery",
+      lines: [
+        `Free shipping on every order over ${money(500)}.`,
+        `A flat ${money(50)} shipping fee applies to smaller orders, shown at checkout.`,
+        "Accra deliveries usually arrive in 1–2 working days; elsewhere in Ghana, 3–5 working days.",
+        "You'll see your order move from processing to shipped to delivered on your confirmation page.",
+      ],
+    },
+    {
+      icon: RotateCcw,
+      title: "Returns",
+      lines: [
+        "You have 30 days from delivery to return an item in its original condition.",
+        "Items marked as final sale or personalised can't be returned.",
+        "Contact us with your order reference and we'll arrange the return with you.",
+        "Refunds are sent back to the payment method you used where possible.",
+      ],
+    },
+    {
+      icon: PackageCheck,
+      title: "Order help",
+      lines: [
+        "Wrong item or something damaged? Tell us within 48 hours of delivery.",
+        "Include your order reference — it starts with EDY and is on your confirmation page.",
+        "We'll arrange a replacement or refund as quickly as we can.",
+      ],
+    },
+  ];
   return (
     <Shell>
       <section className="mx-auto max-w-5xl px-5 pt-14 pb-10">
